@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="cof" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8A5231"/>
+      <stop offset=".5" stop-color="#5C3420"/>
+      <stop offset="1" stop-color="#3A2014"/>
+    </linearGradient>
+    <clipPath id="cup"><path d="M54 62h92l-11 108a10 10 0 0 1-10 9H75a10 10 0 0 1-10-9z"/></clipPath>
+  </defs>
+  <!-- straw (behind the lid) -->
+  <rect x="103" y="6" width="9" height="150" rx="4.5" transform="rotate(7 107 80)" fill="#E4572E"/>
+  <rect x="103" y="6" width="3" height="150" rx="1.5" transform="rotate(7 107 80)" fill="#F48A66" opacity=".8"/>
+  <!-- cup -->
+  <path d="M54 62h92l-11 108a10 10 0 0 1-10 9H75a10 10 0 0 1-10-9z" fill="#E9F1F4" opacity=".55"/>
+  <g clip-path="url(#cup)">
+    <rect x="50" y="76" width="100" height="110" fill="url(#cof)"/>
+    <!-- ice -->
+    <rect x="66" y="70" width="27" height="27" rx="5" transform="rotate(-14 79 83)" fill="#FFFFFF" opacity=".42"/>
+    <rect x="98" y="74" width="26" height="26" rx="5" transform="rotate(18 111 87)" fill="#FFFFFF" opacity=".36"/>
+    <rect x="80" y="96" width="24" height="24" rx="5" transform="rotate(8 92 108)" fill="#FFFFFF" opacity=".22"/>
+    <rect x="112" y="100" width="22" height="22" rx="5" transform="rotate(-20 123 111)" fill="#FFFFFF" opacity=".2"/>
+    <!-- straw inside -->
+    <rect x="103" y="6" width="9" height="150" rx="4.5" transform="rotate(7 107 80)" fill="#E4572E" opacity=".45"/>
+    <!-- side shine -->
+    <path d="M62 62h9l9 117h-9z" fill="#FFFFFF" opacity=".2"/>
+  </g>
+  <path d="M54 62h92l-11 108a10 10 0 0 1-10 9H75a10 10 0 0 1-10-9z" fill="none" stroke="#FFFFFF" stroke-width="2.4" opacity=".75"/>
+  <!-- sticker -->
+  <circle cx="101" cy="134" r="18" fill="#F6EEDF"/>
+  <path d="M90 131c3.6-3.4 7.4-3.4 11 0s7.4 3.4 11 0M90 139c3.6-3.4 7.4-3.4 11 0s7.4 3.4 11 0" fill="none" stroke="#5C3420" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- lid -->
+  <path d="M56 58c2-17 18-27 44-27s42 10 44 27z" fill="#F4F8FA" opacity=".62"/>
+  <path d="M56 58c2-17 18-27 44-27s42 10 44 27" fill="none" stroke="#FFFFFF" stroke-width="2.2" opacity=".85"/>
+  <rect x="47" y="55" width="106" height="10" rx="5" fill="#F4F8FA"/>
+  <rect x="47" y="61" width="106" height="4" rx="2" fill="#C9D6DC"/>
+  <path d="M70 50c4-8 12-12 22-13" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+</svg>

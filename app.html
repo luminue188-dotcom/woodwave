@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="ko" data-theme="sky">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#D9E9FB" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="WoodWave" />
+<meta name="format-detection" content="telephone=no" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<link rel="icon" type="image/svg+xml" href="icon-192.svg" />
+<title>WoodWave</title>
+<link rel="stylesheet" href="ww.css" />
+<script src="version.js"></script>
+<script src="ww.js"></script>
+<style>
+  .app{max-width:1120px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
+    padding:var(--sat) 16px var(--sab)}
+  /* fill-mode를 both로 두면 끝난 뒤에도 transform이 남아 position:fixed 자식(보내기 바)의 기준이 바뀐다 → backwards */
+  .view{flex:1;display:flex;flex-direction:column;min-height:0;animation:viewIn .26s ease backwards}
+  .view.back{animation-name:viewBack}
+  @keyframes viewIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+  @keyframes viewBack{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+
+  .bar{position:sticky;top:var(--sat);z-index:30;height:56px;margin:0 -16px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bar);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);}
+  .bar-side{display:flex;align-items:center;gap:2px}
+  .bar-btn{display:inline-flex;align-items:center;gap:1px;height:40px;padding:0 12px 0 6px;border-radius:999px;font-size:14.5px;font-weight:600;color:var(--text)}
+  .bar-btn.plain{padding:0 12px;color:var(--sub)}
+  .bar-btn:hover{background:var(--surface)}
+  .bar-btn .ic{width:20px;height:20px;stroke-width:2}
+
+  /* ---- MBTI ---- */
+  .narrow{width:100%;max-width:760px;margin:0 auto;flex:1;display:flex;flex-direction:column;min-height:0}
+  .mb-step{font-size:13px;font-weight:700;color:var(--accent-ink);margin-top:8px}
+  .mb-h{font-size:clamp(25px,6.6vw,36px);font-weight:800;letter-spacing:-.04em;line-height:1.2;margin-top:6px}
+  .mb-p{font-size:14px;color:var(--sub);margin-top:6px}
+  .slots{display:flex;gap:8px;margin-top:18px}
+  .slot{flex:1;max-width:76px;height:54px;border-radius:var(--r);border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;
+    font-size:23px;font-weight:800;color:var(--mute);transition:background .2s,color .2s,border-color .2s}
+  .slot.fill{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
+  .slot.now{border-color:var(--accent);color:var(--accent-ink)}
+  .opts{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 22px;min-height:250px;max-height:520px}
+  .opt{display:flex;flex-direction:column;text-align:left;position:relative;overflow:hidden;padding:18px 16px 18px;border-radius:var(--r-lg);background:var(--raise);
+    border:1.5px solid var(--line);transition:border-color .15s,background .15s,color .15s,transform .12s;animation:rise .32s ease backwards}
+  .opt + .opt{animation-delay:.06s}
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .opt:hover{border-color:var(--line-2)}
+  .opt:active{transform:scale(.985)}
+  .opt-letter{font-size:clamp(84px,25vw,168px);font-weight:800;letter-spacing:-.06em;line-height:.86;margin-left:-.04em}
+  .opt + .opt .opt-letter{color:var(--accent-ink)}
+  .opt-label{margin-top:auto;padding-top:14px;font-size:18px;font-weight:800;letter-spacing:-.02em}
+  .opt-desc{font-size:13.5px;color:var(--sub);margin-top:3px;line-height:1.4}
+  .opt.picked{background:var(--accent-soft);border-color:var(--accent)}
+
+  /* ---- 장르 고르기 ---- */
+  .type{display:flex;align-items:center;gap:14px;margin-top:8px;padding:14px 16px;border-radius:var(--r-lg);background:var(--raise);border:1px solid var(--line)}
+  .type-code{font-size:30px;font-weight:800;letter-spacing:-.02em;color:var(--accent-ink);line-height:1}
+  .type-name{font-size:15px;font-weight:700}
+  .type-desc{font-size:13px;color:var(--sub)}
+  .gg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0 28px}
+  .gt{animation:rise .3s ease backwards;animation-delay:calc(var(--i,0) * 28ms)}
+
+  /* ---- 결과 ---- */
+  .res-kicker{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:13px;font-weight:700;color:var(--accent-ink)}
+  .res-kicker .tagx{color:var(--accent-ink);background:var(--accent-soft);border-radius:5px;padding:1px 7px;font-size:12.5px}
+  .res-h{font-size:clamp(25px,6.4vw,36px);font-weight:800;letter-spacing:-.04em;line-height:1.2;margin-top:4px}
+  .res-desc{font-size:14px;color:var(--sub);margin-top:6px;max-width:44em}
+  .filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px 6px;margin-top:16px}
+  .filters .sep{width:1px;height:18px;background:var(--line-2);margin:0 4px}
+  .years{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--sub)}
+  .years input{width:68px;height:34px;border-radius:calc(var(--r) * .7);border:1px solid var(--line-2);background:none;text-align:center;font-size:14px;font-weight:600;-moz-appearance:textfield}
+  .years input::-webkit-outer-spin-button,.years input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .years input:focus{outline:none;border-color:var(--accent)}
+  .years button{font-size:13px;font-weight:600;color:var(--sub);text-decoration:underline;text-underline-offset:3px}
+  .res-meta{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+  .res-count{font-size:13.5px;font-weight:700;white-space:nowrap}
+  .res-hint{font-size:12px;color:var(--mute)}
+  .songs{margin:6px -6px 0;padding-bottom:104px}
+  .srow{animation:rowIn .26s ease both;animation-delay:calc(var(--i,0) * 16ms);break-inside:avoid}
+  @keyframes rowIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .srow .row-rank b{font-size:14px;color:var(--mute);font-weight:700}
+  .srow.liked .row-title{color:var(--text)}
+  .heart{position:relative;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--mute);flex-shrink:0;
+    touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .heart .ic{width:24px;height:24px;transition:transform .15s}
+  .heart:hover{background:var(--surface)}
+  .heart.on{color:var(--like)}
+  .heart.on .ic{fill:currentColor}
+  .heart.pop .ic{animation:pop .32s ease}
+  @keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.18)}100%{transform:scale(1)}}
+  .heart .cnt{position:absolute;right:1px;top:3px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--like);color:#fff;
+    font-size:10.5px;font-weight:800;line-height:17px;text-align:center;box-shadow:0 0 0 2px var(--bg)}
+  .empty{padding:60px 20px;text-align:center;color:var(--sub);font-size:14px}
+  .empty b{display:block;color:var(--text);font-size:16px;margin-bottom:4px}
+
+  .sendbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--bar);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);
+    padding:10px 16px calc(10px + var(--sab))}
+  .sendbar-in{max-width:1088px;margin:0 auto;display:flex;align-items:center;gap:12px}
+  .send-arts{display:flex;flex-shrink:0}
+  .send-arts .art{width:40px;height:40px;margin-left:-12px;border:2px solid var(--bg);border-radius:6px}
+  .send-arts .art:first-child{margin-left:0}
+  .send-text{flex:1;min-width:0}
+  .send-text b{display:block;font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .send-text span{display:block;font-size:12.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sendbar .btn .ic{width:18px;height:18px}
+
+  /* ---- QR ---- */
+  .qr{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4px 0 12px}
+  .qr-h{font-size:clamp(26px,6.8vw,44px);font-weight:800;letter-spacing:-.04em;line-height:1.22;position:relative;z-index:3}
+  .qr-sub{font-size:clamp(15px,4vw,21px);color:var(--sub);margin-top:6px;position:relative;z-index:3}
+  .stage{--q:clamp(186px,min(52vw,29.5vh),380px);--k:1;position:relative;width:100%;display:flex;justify-content:center;
+    padding:calc(var(--q) * .42) 0 calc(var(--q) * .27);margin:0}
+  .qr-box{position:relative;z-index:2;width:var(--q);height:var(--q);background:#fff;border-radius:calc(var(--q) * .05);padding:calc(var(--q) * .035);
+    box-shadow:0 24px 50px -22px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.06);animation:qrIn .4s cubic-bezier(.2,.8,.2,1) both}
+  .qr-box svg{display:block;width:100%;height:100%}
+  .qr-box .fail{height:100%;display:flex;align-items:center;justify-content:center;color:#222;font-weight:700;font-size:14px;padding:20px}
+  @keyframes qrIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+
+  /* 경품이 QR 둘레를 둥둥 — 바깥은 좌우, 안쪽은 위아래로 서로 다른 박자로 움직여 떠다니는 길이 매번 달라 보인다 */
+  .fl{position:absolute;z-index:1;left:50%;top:50%;width:calc(var(--q) * var(--s));height:calc(var(--q) * var(--s));
+    margin:calc(var(--q) * var(--y) * var(--k)) 0 0 calc(var(--q) * var(--x) * var(--k));pointer-events:none;
+    animation:driftX var(--tx) ease-in-out var(--d,0s) infinite alternate}
+  .fl img{width:100%;height:100%;animation:bobY var(--ty) ease-in-out var(--d,0s) infinite alternate;filter:drop-shadow(0 14px 12px rgba(0,0,0,.3))}
+  @keyframes driftX{from{transform:translateX(calc(var(--q) * var(--ax) * -1))}to{transform:translateX(calc(var(--q) * var(--ax)))}}
+  @keyframes bobY{from{transform:translateY(calc(var(--q) * var(--ay) * -1)) rotate(var(--r0))}to{transform:translateY(calc(var(--q) * var(--ay))) rotate(var(--r1))}}
+  /* --x,--y: QR 한가운데에서 그림 왼쪽 위까지의 거리(QR 한 변 = 1). 휴대폰 세로 기준 */
+  .fl-tablet{--s:.42;--x:-.80;--y:-.87;--ax:.03;--ay:.06;--tx:7.3s;--ty:5.1s;--r0:-14deg;--r1:-6deg}
+  .fl-headset{--s:.38;--x:.40;--y:-.89;--ax:.03;--ay:.055;--tx:6.1s;--ty:4.3s;--r0:8deg;--r1:17deg;--d:-2.2s}
+  .fl-coffee{--s:.27;--x:-.80;--y:-.14;--ax:.012;--ay:.075;--tx:5.3s;--ty:6.7s;--r0:-7deg;--r1:5deg;--d:-1.1s}
+  .fl-burger{--s:.30;--x:.515;--y:.0;--ax:.012;--ay:.07;--tx:6.9s;--ty:4.9s;--r0:5deg;--r1:-8deg;--d:-3.4s}
+  .fl-gift{--s:.32;--x:.08;--y:.45;--ax:.09;--ay:.025;--tx:8.1s;--ty:5.7s;--r0:-10deg;--r1:-1deg;--d:-4.3s}
+
+  .qr-note{max-width:34em;font-size:clamp(13.5px,3.5vw,17px);line-height:1.5;word-break:keep-all;color:var(--sub);position:relative;z-index:3}
+  .qr-note b{color:var(--text);font-weight:700}
+  .qr-warn{max-width:34em;padding:12px 16px;border-radius:var(--r);background:var(--accent-soft);color:var(--text);font-size:clamp(14px,3.7vw,17px);font-weight:600;position:relative;z-index:3}
+  .qr-picks{max-width:34em;margin-top:8px;font-size:clamp(14.5px,3.8vw,19px);color:var(--sub);position:relative;z-index:3}
+  .qr-picks b{color:var(--like);font-weight:700}
+  /* 경품 안내 — 기기를 내밀어 보여 주는 화면이라 가장 크게 */
+  .event{width:100%;max-width:600px;margin-top:14px;padding:clamp(14px,3.6vw,22px) clamp(16px,4.2vw,26px);border-radius:var(--r-lg);
+    border:1.5px solid var(--accent);background:var(--raise);text-align:left;position:relative;z-index:3;box-shadow:var(--shadow)}
+  .event-t{display:flex;align-items:center;gap:10px;font-size:clamp(21px,5.8vw,32px);font-weight:800;letter-spacing:-.03em;line-height:1.25}
+  .event-t i{font-style:normal;font-size:clamp(12px,3vw,16px);font-weight:800;letter-spacing:.05em;color:var(--on-accent);background:var(--accent);border-radius:6px;padding:3px 8px;flex-shrink:0}
+  .event-b{font-size:clamp(17.5px,4.7vw,26px);color:var(--text);margin-top:8px;line-height:1.45;font-weight:600;letter-spacing:-.01em;word-break:keep-all}
+  .event-f{font-size:clamp(13.5px,3.5vw,18px);color:var(--sub);margin-top:8px}
+  .qr-actions{display:flex;gap:8px;width:100%;max-width:600px;margin-top:14px;position:relative;z-index:3}
+  .qr-actions .btn{flex:1;height:clamp(52px,7vh,64px);font-size:clamp(16px,4.2vw,20px)}
+
+  @media (min-width:600px){
+    .gg{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  @media (min-width:760px){
+    .app{padding-left:24px;padding-right:24px}
+    .bar{margin:0 -24px;padding:0 16px;height:64px}
+    .opts{gap:16px}
+    .opt{padding:26px 24px}
+    .opt-label{font-size:21px}
+    .opt-desc{font-size:15px}
+    /* 넓은 화면: 더 크게, 더 멀리, 더 많이 움직인다 */
+    .stage{--k:1.16;--q:clamp(240px,min(40vw,30vh),400px)}
+    .fl-tablet{--s:.52;--x:-.90;--y:-.84;--ax:.04;--ay:.07}
+    .fl-headset{--s:.46;--x:.50;--y:-.88;--ax:.04;--ay:.06}
+    .fl-coffee{--s:.36;--x:-.88;--y:-.04;--ax:.03;--ay:.08}
+    .fl-burger{--s:.42;--x:.54;--y:-.08;--ax:.03;--ay:.075}
+    .fl-gift{--s:.38;--x:.30;--y:.36;--ax:.1;--ay:.035}
+    .sendbar{padding-left:24px;padding-right:24px}
+  }
+  @media (min-width:900px){
+    .gg{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .gt{height:112px;padding:14px 15px}
+    .gt b{font-size:19px}
+    .gt .art{width:78px;height:78px}
+    .songs{columns:2;column-gap:36px}
+    .toast{bottom:104px}
+  }
+  /* 가로로 넓고 낮은 화면(태블릿 가로): QR과 안내를 좌우로 */
+  @media (min-width:900px) and (max-height:820px){
+    .qr{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-content:center;justify-items:center;column-gap:24px;text-align:left}
+    .qr .stage{grid-column:1;grid-row:1 / span 8;align-self:center;--k:1;--q:clamp(220px,min(27vw,46vh),360px)}
+    .qr > :not(.stage){grid-column:2;justify-self:start}
+    .qr-note{margin-top:14px}
+    /* 경품은 왼쪽 칸(QR 둘레) 안에서만 떠다녀 오른쪽 글을 가리지 않는다 */
+    .fl-tablet{--s:.44;--x:-.86;--y:-.88}
+    .fl-headset{--s:.40;--x:.12;--y:-.96}
+    .fl-coffee{--s:.30;--x:-.85;--y:-.22}
+    .fl-burger{--s:.34;--x:-.82;--y:.24}
+    .fl-gift{--s:.34;--x:.14;--y:.42}
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script src="data.js"></script>
+<script src="art.js"></script>
+<script src="images.js"></script>
+<script src="qr.js"></script>
+<script>
+(function(){
+  const { KEYS, store, icon, el, esc, art, toast } = WW;
+  const $app = document.getElementById('app');
+  const DATA = window.WOODWAVE_DATA || { mbti:{}, genres:{}, charts:{} };
+
+  const LETTER_STEPS = [
+    { left:['E','외향형','사람과 활동에서 에너지를 얻어요'],
+      right:['I','내향형','혼자만의 시간에서 에너지를 얻어요'] },
+    { left:['S','감각형','현실적이고 구체적인 정보가 편해요'],
+      right:['N','직관형','상징과 가능성을 먼저 봐요'] },
+    { left:['F','감정형','공감과 관계를 먼저 생각해요'],
+      right:['T','사고형','논리와 객관성을 먼저 생각해요'] },
+    { left:['P','인식형','유연하고 즉흥적인 편이에요'],
+      right:['J','판단형','계획적이고 체계적인 편이에요'] }
+  ];
+  const GENRE_HUE = { 'K-Pop':340, '인디':140, '힙합':30, 'R&B':275, '발라드':215, '시티팝':188, '록':8, '재즈':42, 'JPOP':322, '올드팝':238, '뉴에이지':162 };
+
+  const THIS_YEAR = parseInt((DATA.asOf || '').slice(0, 4), 10) || new Date().getFullYear();
+  const YEAR_PRESETS = [
+    { id:'all', label:'전체', from:null, to:null },
+    { id:'now', label:String(THIS_YEAR), from:THIS_YEAR, to:null },
+    { id:'24+', label:'2024~', from:2024, to:null },
+    { id:'20+', label:'2020~', from:2020, to:null },
+    { id:'10s', label:'2010년대', from:2010, to:2019 },
+    { id:'00s', label:'2000년대', from:2000, to:2009 },
+  ];
+  let YEAR_MIN = 1900, YEAR_MAX = 2100;
+  (function(){
+    let lo = Infinity, hi = -Infinity;
+    const scan = obj => { for (const k in obj) for (const s of (obj[k].playlist || [])) if (typeof s.year === 'number') { lo = Math.min(lo, s.year); hi = Math.max(hi, s.year); } };
+    scan(DATA.genres || {}); scan(DATA.charts || {});
+    if (lo !== Infinity) { YEAR_MIN = lo; YEAR_MAX = hi; }
+  })();
+
+  const params = new URLSearchParams(location.search);
+  const initialMode = params.get('mode') || 'mbti';
+  const initialId = params.get('id') || null;
+
+  // 앞사람이 QR까지 보고 끝냈다면 좋아요를 비우고 시작
+  WW.resetIfQrDone();
+
+  const state = {
+    view:null, mode:initialMode, letters:[], mbti:null,
+    source:null,          // { type:'genre'|'chart', id, name, playlist, desc }
+    origin:{ kr:true, intl:true }, yearFrom:null, yearTo:null,
+    prefs: loadPrefs(),
+  };
+
+  // ---- 좋아요 (곡마다 누른 횟수 u) ----
+  function loadPrefs(){
+    const raw = WW.loadPrefs();
+    for (const k in raw) { if (!raw[k] || !(raw[k].u > 0)) delete raw[k]; else raw[k] = { u: raw[k].u }; } // 예전 '비선호' 기록은 버린다
+    return raw;
+  }
+  function savePrefs(){ store.set(KEYS.prefs, JSON.stringify(state.prefs)); }
+  const songKey = s => `${s.title}__${s.artist}`;
+  const likesOf = s => (state.prefs[songKey(s)] || {}).u || 0;
+  function addLike(s){ const k = songKey(s); state.prefs[k] = { u: likesOf(s) + 1 }; savePrefs(); }
+  function resetLike(s){ delete state.prefs[songKey(s)]; savePrefs(); }
+
+  function mount(node, back, fixed){
+    if (back) node.classList.add('back');
+    $app.innerHTML = '';
+    $app.appendChild(node);
+    if (fixed) $app.appendChild(fixed); // 화면 아래 고정 바는 전환 애니메이션 밖에 둔다
+    window.scrollTo(0, 0);
+  }
+  // 기기의 뒤로 가기(안드로이드 버튼·스와이프)도 화면 속 '뒤로'와 똑같이 한 단계만 돌아가게 한다
+  let depth = 0, currentBack = null;
+  function forward(fn){ history.pushState({ ww: ++depth }, ''); fn(); }
+  window.addEventListener('popstate', () => { depth = Math.max(0, depth - 1); if (currentBack) currentBack(); });
+  function bar({ onBack, backLabel, extra, right }){
+    currentBack = onBack || null;
+    const left = el('div', { class:'bar-side' });
+    if (onBack) left.appendChild(el('button', { class:'bar-btn', type:'button', onclick: () => (depth > 0 ? history.back() : onBack()), html: icon('left') + esc(backLabel || '뒤로') }));
+    if (extra) left.appendChild(el('button', { class:'bar-btn plain', type:'button', onclick: () => { depth = 0; extra.on(); } }, extra.label));
+    return el('div', { class:'bar' }, [left, el('div', { class:'bar-side' }, right || [])]);
+  }
+  const goHome = () => { location.href = 'index.html'; };
+
+  // ---- 시작 ----
+  function start(){
+    if (state.mode === 'genre' && initialId) {
+      const g = (DATA.genres || {})[initialId];
+      state.source = { type:'genre', id:initialId, name:initialId, playlist:(g && g.playlist) || [], desc:(g && g.desc) || '' };
+      renderResult();
+    } else if (state.mode === 'chart' && initialId) {
+      const c = (DATA.charts || {})[initialId];
+      state.source = { type:'chart', id:initialId, name:(c && c.name) || initialId, playlist:(c && c.playlist) || [], desc:(c && c.desc) || '' };
+      // 지금 차트는 기기의 오늘 날짜 기준으로 보여 준다
+      if (initialId === 'current-top100') state.source.desc = WW.today().label + ' 기준 · ' + state.source.desc;
+      renderResult();
+    } else {
+      state.mode = 'mbti';
+      renderMBTI();
+    }
+  }
+
+  // ---- MBTI ----
+  function renderMBTI(back){
+    state.view = 'mbti';
+    const step = state.letters.length;
+    if (step >= 4) { state.mbti = state.letters.join(''); return renderGenrePick(); }
+    // QR까지 본 뒤 '처음부터'로 돌아왔다면 다음 사람 차례 — 좋아요를 비운다
+    if (!step && WW.resetIfQrDone()) { state.prefs = {}; toast('새 응답을 시작해요 · 좋아요를 비웠어요'); }
+
+    const root = el('div', { class:'view' });
+    root.appendChild(bar({
+      onBack: step ? () => { state.letters.pop(); renderMBTI(true); } : goHome,
+      backLabel: step ? '이전' : '홈',
+      extra: step ? { label:'처음부터', on: () => { state.letters = []; renderMBTI(true); } } : null,
+    }));
+    const box = el('div', { class:'narrow' });
+    box.appendChild(el('div', { class:'mb-step num' }, `${step + 1} / 4`));
+    box.appendChild(el('h1', { class:'mb-h' }, 'MBTI를 한 글자씩 골라 주세요'));
+    box.appendChild(el('p', { class:'mb-p' }, '둘 중 나와 더 가까운 쪽을 누르면 다음으로 넘어가요.'));
+
+    const slots = el('div', { class:'slots' });
+    for (let i = 0; i < 4; i++) {
+      slots.appendChild(el('div', { class:'slot' + (i < step ? ' fill' : i === step ? ' now' : '') }, i < step ? state.letters[i] : i === step ? '?' : ''));
+    }
+    box.appendChild(slots);
+
+    const opt = LETTER_STEPS[step];
+    const mk = o => {
+      const b = el('button', { class:'opt', type:'button' }, [
+        el('div', { class:'opt-letter' }, o[0]), el('div', { class:'opt-label' }, o[1]), el('div', { class:'opt-desc' }, o[2]),
+      ]);
+      b.addEventListener('click', () => {
+        if (root.dataset.busy) return;
+        root.dataset.busy = '1';
+        b.classList.add('picked');
+        setTimeout(() => forward(() => { state.letters.push(o[0]); renderMBTI(); }), 200);
+      });
+      return b;
+    };
+    box.appendChild(el('div', { class:'opts' }, [mk(opt.left), mk(opt.right)]));
+    root.appendChild(box);
+    mount(root, back);
+  }
+
+  // ---- 장르 고르기 ----
+  function renderGenrePick(back){
+    state.view = 'genrePick';
+    const root = el('div', { class:'view' });
+    root.appendChild(bar({
+      onBack: () => { state.letters.pop(); state.mbti = null; renderMBTI(true); },
+      backLabel:'MBTI 다시',
+      extra:{ label:'처음부터', on: () => { state.letters = []; state.mbti = null; renderMBTI(true); } },
+    }));
+    const m = (DATA.mbti || {})[state.mbti] || {};
+    root.appendChild(el('div', { class:'mb-step num' }, '마지막 단계'));
+    root.appendChild(el('h1', { class:'mb-h' }, '어떤 장르를 들을까요?'));
+    root.appendChild(el('div', { class:'type' }, [
+      el('div', { class:'type-code' }, state.mbti),
+      el('div', {}, [el('div', { class:'type-name' }, m.nickname || ''), el('div', { class:'type-desc' }, m.desc || '')]),
+    ]));
+    const grid = el('div', { class:'gg' });
+    Object.keys(DATA.genres || {}).forEach((name, i) => {
+      const g = DATA.genres[name];
+      const first = (g.playlist || [])[0];
+      grid.appendChild(el('button', { class:'gt', type:'button', style:`--gh:${name in GENRE_HUE ? GENRE_HUE[name] : 210};--i:${i}`, onclick: () => {
+        state.source = { type:'genre', id:name, name, playlist:g.playlist || [], desc:g.desc || '' };
+        forward(renderResult);
+      }}, [el('b', {}, name), el('small', {}, g.nickname || ''), first ? art(first) : null]));
+    });
+    root.appendChild(grid);
+    mount(root, back);
+  }
+
+  // ---- 결과 (곡 고르기) ----
+  function filteredSongs(){
+    const src = state.source || { playlist:[] };
+    const yLo = state.yearFrom == null ? -Infinity : state.yearFrom;
+    const yHi = state.yearTo == null ? Infinity : state.yearTo;
+    const mbtiList = state.mbti ? (((DATA.mbti[state.mbti] || {}).playlist) || []) : [];
+    const mbtiSet = new Set(mbtiList.map(x => (x.title || '') + '|' + (x.artist || '')));
+    // 좋아요 많은 곡 → 내 MBTI와 맞는 곡 → 원래 순서
+    return (src.playlist || [])
+      .filter(s => state.origin[s.origin] && (s.year || 0) >= yLo && (s.year || 0) <= yHi)
+      .map((s, i) => ({ s, i, v: likesOf(s), b: mbtiSet.has((s.title || '') + '|' + (s.artist || '')) ? 1 : 0 }))
+      .sort((a, b) => (b.v - a.v) || (b.b - a.b) || (a.i - b.i))
+      .map(o => o.s);
+  }
+  function likedIn(songs){
+    return songs.map(s => ({ s, u: likesOf(s) })).filter(o => o.u > 0).sort((a, b) => b.u - a.u);
+  }
+
+  function renderResult(back){
+    state.view = 'result';
+    const root = el('div', { class:'view' });
+    const src = state.source || { name:'?', playlist:[], desc:'' };
+    const fromMbti = state.mode === 'mbti';
+    root.appendChild(bar({
+      onBack: fromMbti ? () => { state.source = null; renderGenrePick(true); } : goHome,
+      backLabel: fromMbti ? '장르 다시' : '홈',
+      extra: fromMbti ? { label:'처음부터', on: () => { state.letters = []; state.mbti = null; state.source = null; renderMBTI(true); } } : null,
+    }));
+
+    const kicker = el('div', { class:'res-kicker' });
+    if (state.mbti) kicker.appendChild(el('span', { class:'tagx' }, state.mbti));
+    kicker.appendChild(document.createTextNode(src.type === 'chart' ? '차트' : '장르'));
+    root.appendChild(kicker);
+    root.appendChild(el('h1', { class:'res-h' }, src.name));
+    if (src.desc) root.appendChild(el('p', { class:'res-desc' }, src.desc));
+
+    // 국내/해외 + 연도
+    const filters = el('div', { class:'filters' });
+    const originChip = (key, label) => el('button', { class:'chip' + (state.origin[key] ? ' on' : ''), type:'button', onclick: () => {
+      const other = key === 'kr' ? 'intl' : 'kr';
+      if (state.origin[key] && !state.origin[other]) return; // 둘 다 끌 수는 없음
+      state.origin[key] = !state.origin[key];
+      renderResult();
+    }}, label);
+    filters.appendChild(originChip('kr', '국내'));
+    filters.appendChild(originChip('intl', '해외'));
+    filters.appendChild(el('span', { class:'sep' }));
+    YEAR_PRESETS.forEach(p => {
+      const on = state.yearFrom === p.from && state.yearTo === p.to;
+      filters.appendChild(el('button', { class:'chip' + (on ? ' on' : ''), type:'button', onclick: () => { state.yearFrom = p.from; state.yearTo = p.to; renderResult(); } }, p.label));
+    });
+    root.appendChild(filters);
+
+    const inFrom = el('input', { type:'number', inputmode:'numeric', min:YEAR_MIN, max:YEAR_MAX, value: state.yearFrom == null ? YEAR_MIN : state.yearFrom, 'aria-label':'시작 연도' });
+    const inTo = el('input', { type:'number', inputmode:'numeric', min:YEAR_MIN, max:YEAR_MAX, value: state.yearTo == null ? YEAR_MAX : state.yearTo, 'aria-label':'끝 연도' });
+    const commit = () => {
+      let f = parseInt(inFrom.value, 10), t = parseInt(inTo.value, 10);
+      if (isNaN(f)) f = YEAR_MIN;
+      if (isNaN(t)) t = YEAR_MAX;
+      if (f > t) { const x = f; f = t; t = x; }
+      state.yearFrom = f <= YEAR_MIN ? null : f;
+      state.yearTo = t >= YEAR_MAX ? null : t;
+      renderResult();
+    };
+    inFrom.addEventListener('change', commit);
+    inTo.addEventListener('change', commit);
+    const years = el('div', { class:'years' }, ['발매 연도', inFrom, '~', inTo]);
+    if (state.yearFrom != null || state.yearTo != null) years.appendChild(el('button', { type:'button', onclick: () => { state.yearFrom = null; state.yearTo = null; renderResult(); } }, '초기화'));
+    root.appendChild(years);
+
+    const songs = filteredSongs();
+    const originLabel = state.origin.kr && state.origin.intl ? '국내·해외' : state.origin.kr ? '국내' : '해외';
+    root.appendChild(el('div', { class:'res-meta' }, [
+      el('div', { class:'res-count num' }, `${songs.length}곡 · ${originLabel}`),
+      el('div', { class:'res-hint' }, '하트를 여러 번 누를수록 더 좋아하는 곡 · 길게 누르면 취소'),
+    ]));
+
+    // 보내기 바
+    const sendArts = el('div', { class:'send-arts' });
+    const sendB = el('b', {}), sendS = el('span', {});
+    function updateSend(){
+      const liked = likedIn(filteredSongs());
+      sendArts.innerHTML = '';
+      liked.slice(0, 3).forEach(o => sendArts.appendChild(art(o.s)));
+      if (liked.length) {
+        sendB.textContent = `좋아요 ${liked.length}곡`;
+        sendS.textContent = liked.slice(0, 3).map(o => o.s.title).join(', ');
+      } else {
+        sendB.textContent = '하트로 곡을 골라 주세요';
+        sendS.textContent = '고른 곡은 QR로 보내요';
+      }
+    }
+
+    const list = el('div', { class:'songs' });
+    if (!songs.length) {
+      list.appendChild(el('div', { class:'empty', html: src.playlist.length
+        ? '<b>조건에 맞는 곡이 없어요</b>국내·해외나 연도를 바꿔 보세요.'
+        : '<b>아직 곡이 없는 장르예요</b>곡은 나중에 채워질 예정이에요.' }));
+    }
+    songs.forEach((s, i) => {
+      const heart = el('button', { class:'heart', type:'button', 'aria-label':`${s.title} 좋아요` });
+      const row = el('div', { class:'row srow', style:`--i:${Math.min(i, 24)}` }, [
+        el('div', { class:'row-rank num' }, [el('b', {}, i + 1)]),
+        art(s),
+        el('div', { class:'row-body' }, [
+          el('div', { class:'row-title' }, s.title),
+          el('div', { class:'row-artist', html:`<span class="row-tag">${s.origin === 'kr' ? '국내' : '해외'}</span>${esc(s.artist)}` }),
+        ]),
+        heart,
+      ]);
+      const paint = pop => {
+        const u = likesOf(s);
+        heart.innerHTML = icon('heart') + (u > 1 ? `<span class="cnt num">${u}</span>` : '');
+        heart.classList.toggle('on', u > 0);
+        row.classList.toggle('liked', u > 0);
+        if (pop) { heart.classList.remove('pop'); void heart.offsetWidth; heart.classList.add('pop'); }
+      };
+      paint(false);
+      // 짧게 누르면 +1, 0.65초 넘게 누르면 취소
+      let timer = null, sx = 0, sy = 0, held = false;
+      const stop = () => { if (timer) { clearTimeout(timer); timer = null; } };
+      heart.addEventListener('pointerdown', e => {
+        held = false; sx = e.clientX; sy = e.clientY;
+        stop();
+        timer = setTimeout(() => {
+          timer = null; held = true;
+          if (likesOf(s) > 0) { resetLike(s); paint(false); updateSend(); toast('좋아요를 취소했어요'); }
+        }, 650);
+      });
+      // 터치에서는 pointerup → pointerleave → click 순서로 오므로, 손을 뗀 순간 타이머를 먼저 끈다
+      heart.addEventListener('pointerup', stop);
+      heart.addEventListener('pointermove', e => { if (timer && (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10)) { stop(); held = true; } });
+      heart.addEventListener('pointercancel', () => { stop(); held = true; });
+      heart.addEventListener('pointerleave', () => { if (timer) { stop(); held = true; } });
+      heart.addEventListener('contextmenu', e => e.preventDefault());
+      heart.addEventListener('click', () => {
+        stop();
+        if (held) { held = false; return; }
+        addLike(s); paint(true); updateSend();
+      });
+      list.appendChild(row);
+    });
+    root.appendChild(list);
+
+    const sendbar = el('div', { class:'sendbar' }, [el('div', { class:'sendbar-in' }, [
+      sendArts, el('div', { class:'send-text' }, [sendB, sendS]),
+      el('button', { class:'btn primary', type:'button', onclick: () => forward(renderQR), html: icon('qr') + 'QR 만들기' }),
+    ])]);
+    updateSend();
+    mount(root, back, sendbar);
+  }
+
+  // ---- QR ----
+  function toKRE164(raw){
+    if (!raw) return '';
+    const d = String(raw).replace(/[^\d+]/g, '');
+    if (!d) return '';
+    if (d.startsWith('+')) return d;
+    if (d.startsWith('82')) return '+' + d;
+    if (d.startsWith('00')) return '+' + d.slice(2);
+    if (d.startsWith('0')) return '+82' + d.slice(1);
+    return '+82' + d;
+  }
+  function buildSmsBody(){
+    const src = state.source || { name:'?' };
+    const liked = likedIn(filteredSongs());
+    const top = liked.slice(0, 5).map(o => o.s.title).join(', ') || '—';
+    const total = liked.reduce((a, o) => a + o.u, 0);
+    return [
+      '[WoodWave 수집용]',
+      'MBTI: ' + (state.mbti || '—'),
+      (src.type === 'chart' ? '차트' : '장르') + ': ' + src.name,
+      `선호곡: ${top} (${total}개)`,
+      '성함: ',
+      '나이: ',
+    ].join('\n');
+  }
+  const PRIZES = [['tablet','태블릿'], ['headset','헤드셋'], ['coffee','커피'], ['burger','햄버거'], ['gift','기프티콘']];
+
+  function renderQR(){
+    state.view = 'qr';
+    store.set(KEYS.qrDone, '1'); // 이제 처음으로 돌아가면 좋아요를 비운다
+    const root = el('div', { class:'view' });
+    root.appendChild(bar({ onBack: () => renderResult(true), backLabel:'곡 더 고르기', right:[el('button', { class:'bar-btn plain', type:'button', onclick:goHome }, '처음으로')] }));
+
+    const phone = (store.get(KEYS.phone) || '').trim();
+    const e164 = toKRE164(phone);
+    // sms:+E164?&body= 는 iOS·Android 카메라가 모두 문자 작성으로 인식한다
+    const payload = `sms:${e164}?&body=${encodeURIComponent(buildSmsBody())}`;
+    const liked = likedIn(filteredSongs());
+
+    const wrap = el('div', { class:'qr' });
+    wrap.appendChild(el('h1', { class:'qr-h', html:'카메라로 QR을 비추면<br>문자로 보낼 수 있어요' }));
+    wrap.appendChild(el('p', { class:'qr-sub' }, '문자 앱이 열리면 성함과 나이를 적고 보내 주세요.'));
+
+    const stage = el('div', { class:'stage' });
+    PRIZES.forEach(([id, alt]) => stage.appendChild(el('div', { class:'fl fl-' + id, 'aria-hidden':'true' }, [el('img', { src:`img/prize-${id}.svg`, alt, draggable:'false' })])));
+    const box = el('div', { class:'qr-box' });
+    try { box.innerHTML = WWQR.svg(payload, { ecl:'L', margin:2, dark:'#111111', light:'#ffffff' }); }
+    catch (e) { box.innerHTML = '<div class="fail">QR을 만들지 못했어요.<br>고른 곡 수를 줄여 다시 해 주세요.</div>'; }
+    stage.appendChild(box);
+    wrap.appendChild(stage);
+
+    // 번호가 없으면 안내만, 있으면 개인정보 고지만 (둘 다 넣으면 휴대폰 한 화면을 넘는다)
+    if (!phone) wrap.appendChild(el('div', { class:'qr-warn' }, '받는 번호가 아직 없어요. 홈 › 더보기 › 안심번호에서 먼저 설정해 주세요.'));
+    else wrap.appendChild(el('p', { class:'qr-note', html:
+      `<b>${esc(phone)}</b>로 전송 시 데이터베이스 자동 집계용으로만 이용되며 그 외 공유되지 않습니다. (7일 이내 자동 폐기)` }));
+    wrap.appendChild(el('p', { class:'qr-picks', html: liked.length
+      ? `<b>좋아요 ${liked.length}곡</b> · ${esc(liked.slice(0, 5).map(o => o.s.title).join(', '))}${liked.length > 5 ? ' 외' : ''}`
+      : '고른 곡 없이 보내는 중이에요. 곡을 고르려면 ‘곡 더 고르기’를 눌러 주세요.' }));
+
+    wrap.appendChild(el('div', { class:'event' }, [
+      el('div', { class:'event-t', html:'<i>EVENT</i>경품 추첨 이벤트 진행 중' }),
+      el('div', { class:'event-b' }, 'QR 스캔으로 응모해 주신 분들 중 추첨을 통해 경품을 드립니다.'),
+      el('div', { class:'event-f' }, '※ 당첨 시 발생하는 제세공과금은 당사가 부담합니다.'),
+    ]));
+    wrap.appendChild(el('div', { class:'qr-actions' }, [
+      el('button', { class:'btn line', type:'button', onclick: () => (depth > 0 ? history.back() : renderResult(true)) }, '곡 더 고르기'),
+      el('button', { class:'btn solid', type:'button', onclick:goHome }, '처음으로'),
+    ]));
+    root.appendChild(wrap);
+    mount(root);
+  }
+
+  start();
+  WW.registerSW(false);
+})();
+</script>
+</body>
+</html>

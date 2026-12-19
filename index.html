@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="ko" data-theme="sky">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#D9E9FB" />
+<meta name="description" content="MBTI와 장르로 고르는 내 플레이리스트. 지금 차트에서 좋아하는 곡을 골라 보세요." />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="WoodWave" />
+<meta name="format-detection" content="telephone=no" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<link rel="icon" type="image/svg+xml" href="icon-192.svg" />
+<title>WoodWave · 우드웨이브</title>
+<link rel="stylesheet" href="ww.css" />
+<script src="version.js"></script>
+<script src="ww.js"></script>
+<style>
+  .shell{max-width:1360px;margin:0 auto}
+  .side{display:none}
+  .main{padding:var(--sat) 16px calc(84px + var(--sab));min-width:0}
+
+  .top{
+    position:sticky;top:var(--sat);z-index:40;height:56px;margin:0 -16px;padding:0 10px 0 16px;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bar);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  }
+  .top-right{display:flex;align-items:center;gap:2px}
+  .nick{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px 0 4px;border-radius:999px;border:1px solid var(--line);max-width:170px;margin-right:4px}
+  .nick-av{width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0}
+  .nick-name{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* 홈 화면에 추가 안내 띠 */
+  .a2hs{display:flex;align-items:center;gap:10px;padding:10px 6px 10px 14px;border-radius:var(--r);background:var(--surface);margin:4px 0 12px;font-size:13.5px}
+  .a2hs b{font-weight:700}
+  .a2hs span{flex:1;min-width:0}
+  .a2hs .btn{flex-shrink:0}
+
+  /* 맨 위 두 장 */
+  .lead-row{display:grid;gap:12px;margin-top:4px}
+  .hero{
+    position:relative;overflow:hidden;display:flex;flex-direction:column;min-height:268px;padding:20px;
+    border-radius:var(--r-lg);background:var(--hero);color:var(--hero-ink);
+  }
+  .hero-kicker{font-size:12.5px;font-weight:700;color:var(--hero-sub);display:flex;align-items:center;gap:8px}
+  .hero-kicker i{font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.06em;border:1px solid currentColor;border-radius:4px;padding:1px 5px;opacity:.85}
+  .hero h1{font-size:clamp(24px,6.4vw,36px);line-height:1.18;letter-spacing:-.04em;font-weight:800;margin-top:8px;position:relative;z-index:3}
+  .hero p{font-size:13.5px;color:var(--hero-sub);margin-top:8px;max-width:22em;position:relative;z-index:3}
+  .hero-cta{
+    margin-top:auto;align-self:flex-start;position:relative;z-index:3;
+    display:inline-flex;align-items:center;gap:4px;height:42px;padding:0 16px 0 18px;border-radius:999px;
+    background:var(--raise);color:var(--accent-ink);font-size:14.5px;font-weight:800;
+  }
+  .hero-cta .ic{width:18px;height:18px;stroke-width:2.2}
+  .deck{position:absolute;right:54px;bottom:18px;width:112px;height:112px;z-index:1}
+  .deck .art{position:absolute;inset:0;width:auto;height:auto;border-radius:3px;z-index:2;box-shadow:0 12px 26px -10px rgba(0,0,0,.6)}
+  .vinyl{
+    position:absolute;top:3%;left:44%;width:94%;height:94%;border-radius:50%;
+    background:repeating-radial-gradient(circle,#141414 0 1.6px,#222 1.6px 2.6px);
+    box-shadow:0 8px 20px -8px rgba(0,0,0,.6);animation:spin 16s linear infinite;
+  }
+  .vinyl::before{content:'';position:absolute;inset:33%;border-radius:50%;background:var(--hero-ink);opacity:.92}
+  .vinyl::after{content:'';position:absolute;inset:47.5%;border-radius:50%;background:#141414}
+  .vinyl i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,rgba(255,255,255,.14),transparent 12%,transparent 46%,rgba(255,255,255,.12) 52%,transparent 64%)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .month{
+    position:relative;overflow:hidden;display:flex;flex-direction:column;min-height:176px;padding:20px;
+    border-radius:var(--r-lg);background:var(--raise);border:1px solid var(--line);
+  }
+  .month-kicker{font-size:12.5px;font-weight:700;color:var(--accent-ink)}
+  .month h2{font-size:22px;font-weight:800;letter-spacing:-.035em;margin-top:6px}
+  .month p{font-size:13.5px;color:var(--sub);margin-top:4px}
+  .month-foot{margin-top:auto;padding-top:16px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+  .covers{display:flex}
+  .covers .art{width:54px;height:54px;border-radius:4px;margin-left:-14px;box-shadow:-6px 0 12px -8px rgba(0,0,0,.3);border:2px solid var(--raise)}
+  .covers .art:first-child{margin-left:0}
+  .month-go{display:inline-flex;align-items:center;gap:2px;font-size:13.5px;font-weight:700;white-space:nowrap}
+  .month-go .ic{width:16px;height:16px;stroke-width:2.2}
+
+  /* 섹션 */
+  .sec{margin-top:36px}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:4px}
+  .sec-head h2{font-size:20px;font-weight:800;letter-spacing:-.035em}
+  .sec-more{font-size:13px;color:var(--sub);font-weight:600;display:inline-flex;align-items:center;gap:1px;white-space:nowrap}
+  .sec-more .ic{width:14px;height:14px;stroke-width:2.2}
+  .sec-note{font-size:12.5px;color:var(--mute);margin-bottom:10px}
+
+  .toplist{display:grid;grid-template-columns:minmax(0,1fr);column-gap:32px;margin:0 -6px}
+  .toplist .row:hover{background:var(--surface)}
+  .toplist .row.extra{display:none}
+  .row-go{color:var(--mute);margin-right:2px}
+  .row-go .ic{width:16px;height:16px}
+  .list-more{margin-top:10px}
+
+  .hs{display:flex;gap:12px;overflow-x:auto;margin:0 -16px;padding:2px 16px 4px;scroll-padding:0 16px;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .hs::-webkit-scrollbar{display:none}
+  .cc{flex:0 0 146px;scroll-snap-align:start;min-width:0}
+  .cc-cover{position:relative;aspect-ratio:1/1;border-radius:var(--r);overflow:hidden;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;background:var(--surface)}
+  .cc-cover .art{width:auto;height:auto;border-radius:0;min-height:0}
+  .cc-cover .art::after{display:none}
+  .cc-label{position:absolute;left:8px;bottom:8px;background:var(--raise);color:var(--text);font-size:13px;font-weight:800;letter-spacing:-.02em;padding:3px 8px;border-radius:calc(var(--r) * .45)}
+  .cc-name{font-size:14px;font-weight:700;letter-spacing:-.02em;margin-top:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cc-sub{font-size:12.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  .gg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .gt.custom{background:var(--surface);color:var(--text)}
+  .gt.add{background:none;border:1.5px dashed var(--line-2);color:var(--sub);display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:14px}
+  .gt-del{position:absolute;right:6px;top:6px;z-index:3;width:26px;height:26px;border-radius:50%;background:var(--raise);color:var(--sub);display:flex;align-items:center;justify-content:center}
+  .gt-del .ic{width:14px;height:14px}
+
+  .util{display:grid;gap:10px;margin-top:36px}
+  .util-card{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:var(--r);border:1px solid var(--line);background:var(--raise);text-align:left;width:100%}
+  .util-card:hover{background:var(--surface)}
+  .util-card .u-body{flex:1;min-width:0}
+  .util-card b{display:block;font-size:14.5px;font-weight:700}
+  .util-card span{display:block;font-size:12.5px;color:var(--sub)}
+  .swatches{display:flex}
+  .swatches i{width:22px;height:22px;border-radius:50%;margin-left:-6px;border:2px solid var(--raise);background:var(--hero)}
+  .swatches i:first-child{margin-left:0}
+  .foot{margin:26px 0 8px;font-size:12px;color:var(--mute);text-align:center}
+
+  /* 하단 탭 */
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--bar);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:var(--sab)}
+  .tabbar-in{display:flex;max-width:640px;margin:0 auto;height:58px}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--mute);font-size:10.5px;font-weight:600}
+  .tab.on{color:var(--text)}
+  .tab.on .ic{stroke-width:2.1}
+
+  /* 검색 · 보관함 */
+  .overlay.full{align-items:stretch;padding:0}
+  .overlay.full .sheet{max-width:none;max-height:none;height:100%;border-radius:0;border:0;display:flex;flex-direction:column;padding:calc(10px + var(--sat)) 16px 0;transform:none}
+  .full-head{display:flex;align-items:center;gap:6px;margin:0 -8px 8px}
+  .full-head h2{flex:1;font-size:18px}
+  .search-field{flex:1;height:44px;border-radius:999px;background:var(--surface);border:1px solid transparent;padding:0 16px;font-size:16px;min-width:0}
+  .search-field:focus{outline:none;border-color:var(--line-2)}
+  .full-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;margin:0 -6px;padding-bottom:calc(20px + var(--sab))}
+  .full-body .row:hover{background:var(--surface)}
+  .full-inner{width:100%;max-width:760px;margin:0 auto;display:flex;flex-direction:column;min-height:0;flex:1}
+  .empty{padding:56px 20px;text-align:center;color:var(--sub);font-size:14px}
+  .empty b{display:block;color:var(--text);font-size:16px;margin-bottom:4px}
+  .where{font-size:11.5px;color:var(--mute);font-weight:600;flex-shrink:0}
+  .like-n{display:inline-flex;align-items:center;gap:3px;color:var(--like);font-size:12.5px;font-weight:700;flex-shrink:0;margin-right:4px}
+  .like-n .ic{width:15px;height:15px;fill:currentColor;stroke:none}
+
+  .steps{display:flex;flex-direction:column;gap:14px;margin:6px 0 18px}
+  .step{display:flex;align-items:center;gap:14px}
+  .step-n{width:30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .step-t{flex:1;font-size:14.5px;font-weight:600}
+  .step-t small{display:block;font-size:12.5px;color:var(--sub);font-weight:500}
+  .step .ic{color:var(--sub)}
+  .note{font-size:12.5px;color:var(--sub);background:var(--surface);border-radius:var(--r);padding:11px 13px;margin-bottom:12px}
+  /* PC에서 볼 때: 휴대폰으로 바로 여는 QR */
+  .share-modes{display:flex;gap:8px;margin:0 0 14px}
+  .share-modes .chip{flex:1;justify-content:center;height:40px;font-size:14px}
+  .open-qr{display:flex;align-items:center;gap:16px;padding:14px;border-radius:var(--r);background:var(--surface);margin-bottom:8px}
+  .open-qr .q{width:112px;height:112px;flex-shrink:0;background:#fff;border-radius:8px;padding:6px}
+  .open-qr .q svg{display:block;width:100%;height:100%}
+  .open-qr b{display:block;font-size:14.5px;font-weight:700}
+  .open-qr span{display:block;font-size:12.5px;color:var(--sub);margin-top:3px}
+  .open-qr code{display:block;font-size:12px;margin-top:6px;color:var(--text);word-break:break-all;font-family:ui-monospace,Consolas,monospace}
+
+  @media (min-width:600px){
+    .gg{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .cc{flex-basis:168px}
+    .util{grid-template-columns:1fr 1fr}
+  }
+  @media (min-width:760px){
+    .main{padding-left:24px;padding-right:24px}
+    .top{margin:0 -24px;padding:0 18px 0 24px;height:64px}
+    .hs{margin:0 -24px;padding-left:24px;padding-right:24px;scroll-padding:0 24px}
+    .hero{min-height:290px;padding:28px}
+    .hero h1{font-size:38px}
+    .deck{width:150px;height:150px;right:76px;bottom:26px}
+    .month{padding:28px}
+    .month h2{font-size:26px}
+    .covers .art{width:64px;height:64px}
+    .toplist{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;grid-template-rows:repeat(10,auto)}
+    .toplist .row.extra{display:flex}
+    .row .art{width:54px;height:54px}
+    .sec-head h2{font-size:22px}
+  }
+  /* 맨 위 두 장을 나란히 — 본문 폭이 충분할 때만 (사이드 메뉴가 생기는 1100~1279px 구간은 다시 위아래로) */
+  @media (min-width:980px){
+    .lead-row{grid-template-columns:1.3fr 1fr}
+    .covers .art:nth-child(5){display:none}
+  }
+  @media (min-width:1100px) and (max-width:1279px){
+    .lead-row{grid-template-columns:1fr}
+    .covers .art:nth-child(5){display:flex}
+  }
+  @media (min-width:1500px){
+    .covers .art:nth-child(5){display:flex}
+  }
+  @media (min-width:900px){
+    .gg{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .gt{height:112px;padding:14px 15px}
+    .gt b{font-size:19px}
+    .gt .art{width:78px;height:78px}
+    .cc{flex-basis:184px}
+  }
+  @media (min-width:1100px){
+    .shell{display:grid;grid-template-columns:228px minmax(0,1fr)}
+    .side{
+      display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;height:100dvh;
+      padding:24px 14px 18px;border-right:1px solid var(--line);
+    }
+    .side .wordmark{padding:0 10px;margin-bottom:22px}
+    .side-item{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:var(--r);font-size:15px;font-weight:600;color:var(--sub);width:100%;text-align:left}
+    .side-item:hover{background:var(--surface);color:var(--text)}
+    .side-item.on{background:var(--surface);color:var(--text)}
+    .side hr{border:0;border-top:1px solid var(--line);margin:12px 10px;width:auto}
+    .side-foot{margin-top:auto;padding:0 12px;font-size:11.5px;color:var(--mute);line-height:1.5}
+    .main{padding:0 36px 56px}
+    .top{margin:0 -36px;padding:0 30px 0 36px}
+    .top .wordmark{visibility:hidden}
+    .hs{margin:0 -36px;padding-left:36px;padding-right:36px;scroll-padding:0 36px}
+    .tabbar{display:none}
+    .gg{grid-template-columns:repeat(5,minmax(0,1fr))}
+    .toast{bottom:40px}
+  }
+  @media (min-width:1300px){
+    .gg{grid-template-columns:repeat(6,minmax(0,1fr))}
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <aside class="side" id="side">
+    <a class="wordmark" href="index.html"><span id="sideLogo"></span>woodwave</a>
+    <button class="side-item on" data-act="home"><span data-ic="home"></span>홈</button>
+    <button class="side-item" data-act="mbti"><span data-ic="compass"></span>취향 찾기</button>
+    <button class="side-item" data-act="search"><span data-ic="search"></span>검색</button>
+    <button class="side-item" data-act="library"><span data-ic="heart"></span>보관함</button>
+    <hr />
+    <button class="side-item" data-act="theme"><span data-ic="palette"></span>테마</button>
+    <button class="side-item" data-act="phone"><span data-ic="phone"></span>안심번호</button>
+    <button class="side-item" data-act="download"><span data-ic="download"></span>앱 받기</button>
+    <div class="side-foot" id="sideFoot"></div>
+  </aside>
+
+  <div class="main">
+    <header class="top">
+      <a class="wordmark" href="index.html"><span id="topLogo"></span>woodwave</a>
+      <div class="top-right">
+        <button class="nick" id="nickPill" title="닉네임 바꾸기">
+          <span class="nick-av" id="nickAvatar">G</span>
+          <span class="nick-name" id="nickName">Guest</span>
+        </button>
+        <button class="icon-btn" id="themeBtn" aria-label="테마 고르기" title="테마"></button>
+      </div>
+    </header>
+
+    <div class="a2hs hide" id="a2hs">
+      <span><b>홈 화면에 추가</b>하면 앱처럼 바로 열려요</span>
+      <button class="btn sm solid" id="a2hsHow">방법 보기</button>
+      <button class="icon-btn" id="a2hsClose" aria-label="닫기"></button>
+    </div>
+
+    <div class="lead-row">
+      <a class="hero" href="app.html?mode=mbti">
+        <div class="hero-kicker">취향 찾기 <i>ALPHA</i></div>
+        <h1>MBTI 네 글자로 고르는<br>내 플레이리스트</h1>
+        <p>성향과 장르를 고르면 어울리는 곡을 모아 드려요.</p>
+        <span class="hero-cta">시작하기<span data-ic="right"></span></span>
+        <div class="deck" id="deck"><div class="vinyl"><i></i></div></div>
+      </a>
+
+      <a class="month" href="app.html?mode=chart&id=current-top100">
+        <div class="month-kicker" id="monthKicker"></div>
+        <h2 id="monthTitle">이번 달의 플레이리스트</h2>
+        <p id="monthSub">지금 가장 많이 듣는 100곡</p>
+        <div class="month-foot">
+          <div class="covers" id="covers"></div>
+          <span class="month-go">100곡 보기<span data-ic="right"></span></span>
+        </div>
+      </a>
+    </div>
+
+    <section class="sec" id="topSec">
+      <div class="sec-head">
+        <h2>지금 인기 있는 곡</h2>
+        <a class="sec-more" href="app.html?mode=chart&id=current-top100">전체 보기<span data-ic="right"></span></a>
+      </div>
+      <div class="sec-note" id="topNote"></div>
+      <div class="toplist" id="topList"></div>
+      <a class="btn line block list-more" href="app.html?mode=chart&id=current-top100">TOP 100 전체 보기</a>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><h2>월간 차트</h2></div>
+      <div class="sec-note">달마다 많이 들은 곡</div>
+      <div class="hs" id="monthly"></div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><h2>연간 차트</h2></div>
+      <div class="sec-note">한 해를 대표한 곡</div>
+      <div class="hs" id="annual"></div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><h2>장르</h2></div>
+      <div class="sec-note">장르를 고르면 바로 곡을 볼 수 있어요</div>
+      <div class="gg" id="genreGrid"></div>
+    </section>
+
+    <div class="util">
+      <button class="util-card" id="themeCard">
+        <div class="swatches" id="swatches"></div>
+        <div class="u-body"><b>테마 바꾸기</b><span>열두 가지 분위기 중에 골라 보세요</span></div>
+        <span data-ic="right"></span>
+      </button>
+      <button class="util-card" id="downloadCard">
+        <span data-ic="download"></span>
+        <div class="u-body"><b>앱으로 받기</b><span>iPhone은 홈 화면에 추가 · Android는 APK</span></div>
+        <span data-ic="right"></span>
+      </button>
+    </div>
+
+    <div class="foot" id="foot"></div>
+  </div>
+</div>
+
+<nav class="tabbar" id="tabbar">
+  <div class="tabbar-in">
+    <button class="tab on" data-act="home"><span data-ic="home"></span>홈</button>
+    <button class="tab" data-act="mbti"><span data-ic="compass"></span>취향 찾기</button>
+    <button class="tab" data-act="search"><span data-ic="search"></span>검색</button>
+    <button class="tab" data-act="library"><span data-ic="heart"></span>보관함</button>
+    <button class="tab" data-act="more"><span data-ic="menu"></span>더보기</button>
+  </div>
+</nav>
+
+<!-- 안심번호 -->
+<div class="overlay" id="phoneOverlay">
+  <div class="sheet" role="dialog" aria-labelledby="phoneTitle">
+    <div class="sheet-grip"></div>
+    <h2 id="phoneTitle">안심번호 설정</h2>
+    <p class="lead">QR로 보낸 문자를 받을 번호예요. 예: 0506-0000-0000 · 나중에 더보기에서 바꿀 수 있어요.</p>
+    <input class="field" id="phoneInput" type="tel" inputmode="tel" autocomplete="tel" placeholder="0506-0000-0000" />
+    <div class="field-err" id="phoneError"></div>
+    <div class="stack">
+      <button class="btn primary block" id="phoneSave">저장</button>
+      <button class="btn quiet block" id="phoneSkip">나중에 하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 닉네임 -->
+<div class="overlay" id="nickOverlay">
+  <div class="sheet" role="dialog" aria-labelledby="nickTitle">
+    <div class="sheet-grip"></div>
+    <h2 id="nickTitle">닉네임</h2>
+    <p class="lead">화면에 표시할 이름을 적어 주세요.</p>
+    <input class="field" id="nickInput" type="text" maxlength="16" placeholder="닉네임 (최대 16자)" />
+    <div class="field-err" id="nickError"></div>
+    <div class="stack">
+      <button class="btn primary block" id="nickSave">저장</button>
+      <button class="btn quiet block" id="nickCancel">취소</button>
+    </div>
+  </div>
+</div>
+
+<!-- 장르 직접 입력 -->
+<div class="overlay" id="customSheet">
+  <div class="sheet" role="dialog" aria-labelledby="customTitle">
+    <div class="sheet-grip"></div>
+    <h2 id="customTitle">장르 직접 입력</h2>
+    <p class="lead">목록에 없는 장르 이름을 적어 주세요. (예: 락발라드, 시부야계)</p>
+    <input class="field" id="customInput" type="text" maxlength="20" placeholder="장르 이름" />
+    <div class="field-err" id="customError"></div>
+    <div class="stack">
+      <button class="btn primary block" id="customSave">추가</button>
+      <button class="btn quiet block" id="customCancel">취소</button>
+    </div>
+  </div>
+</div>
+
+<!-- 더보기 -->
+<div class="overlay" id="moreSheet">
+  <div class="sheet" role="dialog" aria-label="더보기">
+    <div class="sheet-grip"></div>
+    <div class="sheet-head"><h2>더보기</h2><button class="icon-btn" data-close aria-label="닫기"></button></div>
+    <div class="menu-list" id="moreList"></div>
+  </div>
+</div>
+
+<!-- 앱 받기 -->
+<div class="overlay" id="dlSheet">
+  <div class="sheet" role="dialog" aria-label="앱으로 받기">
+    <div class="sheet-grip"></div>
+    <div class="sheet-head"><h2>앱으로 받기</h2><button class="icon-btn" data-close aria-label="닫기"></button></div>
+    <p class="lead">쓰는 기기에 맞는 방법을 골라 주세요.</p>
+    <div class="open-qr hide" id="openQr">
+      <div class="q" id="openQrBox"></div>
+      <div><b>휴대폰으로 바로 열기</b><span id="openQrHint">카메라로 QR을 비추면 이 화면이 휴대폰에서 열려요.</span><code id="openQrUrl"></code></div>
+    </div>
+    <div class="menu-list" id="dlList"></div>
+  </div>
+</div>
+
+<!-- iPhone 홈 화면에 추가 방법 -->
+<div class="overlay" id="iosSheet">
+  <div class="sheet" role="dialog" aria-label="iPhone에서 앱처럼 쓰기">
+    <div class="sheet-grip"></div>
+    <div class="sheet-head"><h2>iPhone · iPad에서 앱처럼 쓰기</h2><button class="icon-btn" data-close aria-label="닫기"></button></div>
+    <p class="lead">설치 파일 없이, 홈 화면에 추가하면 아이콘으로 바로 열립니다. 한 번 열어 저장이 끝나면 인터넷 없이도 열려요.</p>
+    <div class="note hide" id="iosWarn">지금은 Safari가 아니에요. 오른쪽 아래(또는 위) 메뉴에서 <b>Safari로 열기</b>를 누른 뒤 아래 순서대로 해 주세요.</div>
+    <div class="steps">
+      <div class="step"><span class="step-n">1</span><div class="step-t">Safari 아래쪽 <b>공유</b> 버튼 누르기<small>네모에서 화살표가 올라가는 모양</small></div><span data-ic="share"></span></div>
+      <div class="step"><span class="step-n">2</span><div class="step-t"><b>홈 화면에 추가</b> 고르기<small>목록을 아래로 조금 내리면 보여요</small></div><span data-ic="plusbox"></span></div>
+      <div class="step"><span class="step-n">3</span><div class="step-t">오른쪽 위 <b>추가</b> 누르기<small>홈 화면에 WoodWave 아이콘이 생깁니다</small></div><span data-ic="check"></span></div>
+    </div>
+    <button class="btn line block" id="copyLink">이 주소 복사하기</button>
+  </div>
+</div>
+
+<!-- 다른 폰에 보내기 (안드로이드 앱에서만 보임) -->
+<div class="overlay" id="shareSheet">
+  <div class="sheet" role="dialog" aria-label="다른 폰에 보내기">
+    <div class="sheet-grip"></div>
+    <div class="sheet-head"><h2>다른 폰에 보내기</h2><button class="icon-btn" data-close aria-label="닫기"></button></div>
+    <p class="lead">PC 없이 이 폰에서 바로 보내 줍니다. 받는 폰을 골라 주세요.</p>
+    <div class="share-modes" id="shareModes">
+      <button class="chip" type="button" data-mode="android">안드로이드 폰</button>
+      <button class="chip" type="button" data-mode="ios">아이폰 · 아이패드</button>
+    </div>
+    <div class="steps">
+      <div class="step" data-for="android ios"><span class="step-n">1</span><div class="step-t">이 폰에서 <b>모바일 핫스팟</b> 켜기<small>두 폰이 이미 같은 와이파이에 있으면 건너뛰어요</small></div></div>
+      <div class="step" data-for="android ios"><span class="step-n">2</span><div class="step-t">받는 폰을 그 와이파이에 연결<small>설정 › Wi-Fi 에서 이 폰 이름을 고릅니다</small></div></div>
+      <div class="step" data-for="android"><span class="step-n">3</span><div class="step-t">받는 폰 카메라로 아래 QR 찍기<small>앱 파일(WoodWave.apk)이 내려받아지면 열어서 설치합니다</small></div></div>
+      <div class="step" data-for="ios"><span class="step-n">3</span><div class="step-t">아이폰 카메라로 아래 QR 찍기<small>Safari 에서 바로 열립니다</small></div></div>
+      <div class="step" data-for="site"><span class="step-n">1</span><div class="step-t">아이폰을 <b>인터넷</b>에 연결<small>이 폰의 핫스팟(데이터)을 빌려줘도 됩니다 · 처음 한 번만</small></div></div>
+      <div class="step" data-for="site"><span class="step-n">2</span><div class="step-t">아이폰 카메라로 아래 QR 찍기<small>Safari 에서 열립니다</small></div></div>
+      <div class="step" data-for="site"><span class="step-n">3</span><div class="step-t">공유 › <b>홈 화면에 추가</b><small>아이콘으로 한 번 열어 “저장 완료”가 뜨면 끝</small></div></div>
+    </div>
+    <div class="open-qr">
+      <div class="q" id="shareQrBox"></div>
+      <div><b id="shareState">준비 중…</b><span id="shareHint"></span><code id="shareUrl"></code></div>
+    </div>
+    <div class="note" data-for="android">설치가 끝나면 받는 폰은 <b>이 폰도 인터넷도 없이 혼자</b> 쓸 수 있어요. 그 폰에서 또 다른 폰으로 보낼 수도 있습니다.</div>
+    <div class="note" data-for="site">저장이 끝난 아이폰은 <b>이 폰도 인터넷도 없이 혼자</b> 쓸 수 있어요. 새 아이폰마다 이 과정을 한 번씩만 하면 됩니다.</div>
+    <div class="note" data-for="ios">이 방법은 인터넷이 전혀 없을 때 쓰는 임시 방법이에요. <b>이 앱을 켜 둔 동안만</b> 아이폰에서 열립니다.</div>
+    <div class="stack">
+      <button class="btn line block hide" id="shareLive">인터넷이 전혀 없을 때: 이 폰에서 바로 열기</button>
+      <button class="btn line block" id="shareRetry">주소 다시 확인</button>
+      <button class="btn quiet block" id="shareStop">공유 끄기</button>
+    </div>
+  </div>
+</div>
+<!-- 검색 -->
+<div class="overlay full" id="searchSheet">
+  <div class="sheet" role="dialog" aria-label="검색">
+    <div class="full-inner">
+      <div class="full-head">
+        <button class="icon-btn" data-close aria-label="닫기"></button>
+        <input class="search-field" id="searchInput" type="search" placeholder="곡 이름이나 가수" autocomplete="off" />
+      </div>
+      <div class="full-body" id="searchBody"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 보관함 -->
+<div class="overlay full" id="librarySheet">
+  <div class="sheet" role="dialog" aria-label="보관함">
+    <div class="full-inner">
+      <div class="full-head">
+        <button class="icon-btn" data-close aria-label="닫기"></button>
+        <h2>보관함</h2>
+        <button class="btn sm quiet" id="libClear">모두 지우기</button>
+      </div>
+      <div class="full-body" id="libraryBody"></div>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="art.js"></script>
+<script src="images.js"></script>
+<script src="qr.js"></script>
+<script>
+(function(){
+  const { KEYS, store, icon, el, esc, art, toast, env } = WW;
+  const $ = id => document.getElementById(id);
+  const DATA = window.WOODWAVE_DATA || { genres:{}, charts:{}, mbti:{} };
+  const charts = DATA.charts || {};
+  const VERSION = window.WW_VERSION || '2.2';
+
+  // 아이콘 자리 채우기
+  document.querySelectorAll('[data-ic]').forEach(n => { n.outerHTML = icon(n.dataset.ic); });
+  document.querySelectorAll('[data-close]').forEach(b => { b.innerHTML = icon(b.closest('.full') ? 'left' : 'close'); });
+  $('topLogo').outerHTML = WW.LOGO; $('sideLogo').outerHTML = WW.LOGO;
+  $('themeBtn').innerHTML = icon('palette');
+  $('a2hsClose').innerHTML = icon('close');
+
+  // ---- 한 사람 응답이 끝난 뒤(QR 표시 후) 돌아왔으면 좋아요 비우기 ----
+  const wasReset = WW.resetIfQrDone();
+
+  // ---- 시트 열고 닫기 ----
+  function open(id){ $(id).classList.add('on'); }
+  function close(id){ $(id).classList.remove('on'); setTab('home'); }
+  document.querySelectorAll('.overlay').forEach(ov => {
+    ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-close]')) close(ov.id); });
+  });
+  document.addEventListener('keydown', e => {
+    // 테마 고르기 시트처럼 id 가 없는 것도 있다
+    if (e.key === 'Escape') document.querySelectorAll('.overlay.on').forEach(o => (o.id ? close(o.id) : o.classList.remove('on')));
+  });
+
+  // ---- 닉네임 ----
+  const getNick = () => (store.get(KEYS.nick) || '').trim() || 'Guest';
+  function renderNick(){
+    const n = getNick();
+    $('nickAvatar').textContent = (n[0] || 'G').toUpperCase();
+    $('nickName').textContent = n;
+  }
+  function openNick(){
+    $('nickInput').value = store.get(KEYS.nick) || '';
+    $('nickError').textContent = '';
+    open('nickOverlay');
+    setTimeout(() => $('nickInput').focus(), 240);
+  }
+  $('nickPill').addEventListener('click', openNick);
+  $('nickSave').addEventListener('click', () => {
+    const v = ($('nickInput').value || '').trim();
+    if (!v) { $('nickError').textContent = '닉네임을 입력해 주세요'; return; }
+    store.set(KEYS.nick, v); renderNick(); close('nickOverlay');
+  });
+  $('nickCancel').addEventListener('click', () => close('nickOverlay'));
+  $('nickInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('nickSave').click(); });
+
+  // ---- 안심번호 ----
+  function openPhone(first){
+    $('phoneInput').value = store.get(KEYS.phone) || '';
+    $('phoneError').textContent = '';
+    $('phoneTitle').textContent = first ? '안심번호 설정' : '안심번호 바꾸기';
+    open('phoneOverlay');
+    setTimeout(() => $('phoneInput').focus(), 240);
+  }
+  function afterPhone(){ close('phoneOverlay'); firstRunTheme(); }
+  $('phoneSave').addEventListener('click', () => {
+    const v = $('phoneInput').value.trim();
+    if (!v) { $('phoneError').textContent = '번호를 입력해 주세요'; $('phoneInput').focus(); return; }
+    store.set(KEYS.phone, v); afterPhone(); toast('안심번호를 저장했어요');
+  });
+  $('phoneSkip').addEventListener('click', () => {
+    if (store.get(KEYS.phone) === null) store.set(KEYS.phone, '');
+    afterPhone();
+  });
+  $('phoneInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('phoneSave').click(); });
+
+  // ---- 테마 ----
+  function firstRunTheme(){
+    if (store.get(KEYS.theme) !== null) return;
+    store.set(KEYS.theme, WW.getTheme());
+    setTimeout(WW.openThemePicker, 320);
+  }
+  $('themeBtn').addEventListener('click', WW.openThemePicker);
+  $('themeCard').addEventListener('click', WW.openThemePicker);
+  WW.THEMES.forEach(t => { const i = document.createElement('i'); i.dataset.theme = t.id; $('swatches').appendChild(i); });
+
+  // ---- 맨 위 카드 ----
+  const top100 = (charts['current-top100'] || {}).playlist || [];
+  // "○월 ○일 기준" 표시는 기기의 오늘 날짜를 따른다 (앱을 켜 둔 채 날짜가 바뀌어도 다시 맞춘다)
+  function renderDates(){
+    const a = WW.today();
+    $('monthKicker').textContent = `${a.y}년 ${a.m}월 ${a.d}일 기준`;
+    $('monthTitle').textContent = `${a.m}월의 플레이리스트`;
+    $('topNote').textContent = `멜론 TOP 100 · ${a.label} 기준`;
+    $('foot').textContent = `WoodWave ${VERSION} · ${a.label} 기준`;
+    $('sideFoot').innerHTML = `WoodWave ${VERSION}<br>${a.label} 기준`;
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) renderDates(); });
+  function renderLead(){
+    renderDates();
+    const picks = top100.slice(0, 5);
+    picks.forEach(s => $('covers').appendChild(art(s)));
+    // 히어로: 매번 다른 앨범이 레코드 재킷으로
+    const pool = top100.slice(0, 30);
+    const pick = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+    if (pick) $('deck').appendChild(art(pick));
+  }
+
+  // ---- TOP 100 (휴대폰 10곡 · 넓은 화면 20곡) ----
+  function chgEl(c){
+    if (c === 'new') return el('span', { class:'chg new' }, 'NEW');
+    if (c > 0) return el('span', { class:'chg up' }, '▲' + c);
+    if (c < 0) return el('span', { class:'chg down' }, '▼' + (-c));
+    return el('span', { class:'chg' }, '–');
+  }
+  function renderTop(){
+    if (!top100.length) { $('topSec').classList.add('hide'); return; }
+    top100.slice(0, 20).forEach((s, i) => {
+      $('topList').appendChild(el('a', { class:'row' + (i >= 10 ? ' extra' : ''), href:'app.html?mode=chart&id=current-top100' }, [
+        el('div', { class:'row-rank num' + (i < 3 ? ' hot' : '') }, [el('b', {}, i + 1), chgEl(s.chg)]),
+        art(s),
+        el('div', { class:'row-body' }, [el('div', { class:'row-title' }, s.title), el('div', { class:'row-artist' }, s.artist)]),
+        el('span', { class:'row-go', html: icon('right') }),
+      ]));
+    });
+  }
+
+  // ---- 차트 카드 ----
+  function chartCard(id, c){
+    const cover = el('div', { class:'cc-cover' }, (c.playlist || []).slice(0, 4).map(s => art(s)));
+    const mm = /^(\d{4})-(\d{2})$/.exec(id);
+    cover.appendChild(el('span', { class:'cc-label num' }, mm ? `${+mm[2]}월` : (c.period || id)));
+    return el('a', { class:'cc', href:`app.html?mode=chart&id=${encodeURIComponent(id)}` }, [
+      cover,
+      el('div', { class:'cc-name' }, c.name || id),
+      el('div', { class:'cc-sub' }, `${(c.playlist || []).length}곡`),
+    ]);
+  }
+  function renderCharts(){
+    Object.keys(charts).forEach(id => {
+      if (id === 'current-top100') return;
+      const box = /^\d{4}-\d{2}$/.test(id) ? $('monthly') : $('annual');
+      box.appendChild(chartCard(id, charts[id]));
+    });
+  }
+
+  // ---- 장르 ----
+  const GENRE_HUE = { 'K-Pop':340, '인디':140, '힙합':30, 'R&B':275, '발라드':215, '시티팝':188, '록':8, '재즈':42, 'JPOP':322, '올드팝':238, '뉴에이지':162 };
+  const loadCustom = () => { try { return JSON.parse(store.get(KEYS.custom) || '[]') || []; } catch { return []; } };
+  const saveCustom = arr => store.set(KEYS.custom, JSON.stringify(arr));
+  function renderGenres(){
+    const grid = $('genreGrid');
+    grid.innerHTML = '';
+    Object.keys(DATA.genres || {}).forEach(name => {
+      const g = DATA.genres[name];
+      const first = (g.playlist || [])[0];
+      grid.appendChild(el('a', { class:'gt', href:`app.html?mode=genre&id=${encodeURIComponent(name)}`, style:`--gh:${name in GENRE_HUE ? GENRE_HUE[name] : 210}` }, [
+        el('b', {}, name), el('small', {}, g.nickname || ''), first ? art(first) : null,
+      ]));
+    });
+    loadCustom().forEach(name => {
+      const card = el('a', { class:'gt custom', href:`app.html?mode=genre&id=${encodeURIComponent(name)}` }, [el('b', {}, name), el('small', {}, '직접 추가')]);
+      card.appendChild(el('button', { class:'gt-del', 'aria-label': name + ' 삭제', html: icon('close'), onclick: e => {
+        e.preventDefault(); e.stopPropagation();
+        saveCustom(loadCustom().filter(x => x !== name)); renderGenres();
+      }}));
+      grid.appendChild(card);
+    });
+    grid.appendChild(el('button', { class:'gt add', html: icon('plus') + '직접 입력', onclick: () => {
+      $('customInput').value = ''; $('customError').textContent = '';
+      open('customSheet'); setTimeout(() => $('customInput').focus(), 240);
+    }}));
+  }
+  $('customSave').addEventListener('click', () => {
+    const v = ($('customInput').value || '').trim();
+    if (!v) { $('customError').textContent = '장르 이름을 입력해 주세요'; return; }
+    const list = loadCustom();
+    if (list.includes(v) || (DATA.genres || {})[v]) { $('customError').textContent = '이미 있는 장르예요'; return; }
+    list.push(v); saveCustom(list); close('customSheet'); renderGenres();
+  });
+  $('customCancel').addEventListener('click', () => close('customSheet'));
+  $('customInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('customSave').click(); });
+
+  // ---- 검색 ----
+  let index = null;
+  function buildIndex(){
+    if (index) return index;
+    const map = new Map();
+    const add = (s, where, href) => { const k = s.title + '|' + s.artist; if (!map.has(k)) map.set(k, { s, where, href, key:(s.title + ' ' + s.artist).toLowerCase() }); };
+    top100.forEach(s => add(s, 'TOP 100', 'app.html?mode=chart&id=current-top100'));
+    Object.keys(DATA.genres || {}).forEach(g => (DATA.genres[g].playlist || []).forEach(s => add(s, g, `app.html?mode=genre&id=${encodeURIComponent(g)}`)));
+    Object.keys(charts).forEach(id => (charts[id].playlist || []).forEach(s => add(s, charts[id].name || id, `app.html?mode=chart&id=${encodeURIComponent(id)}`)));
+    index = [...map.values()];
+    return index;
+  }
+  function songRow(o, right){
+    return el('a', { class:'row', href:o.href }, [
+      art(o.s),
+      el('div', { class:'row-body' }, [el('div', { class:'row-title' }, o.s.title), el('div', { class:'row-artist' }, o.s.artist)]),
+      right || el('span', { class:'where' }, o.where),
+    ]);
+  }
+  function renderSearch(){
+    const q = $('searchInput').value.trim().toLowerCase();
+    const body = $('searchBody');
+    body.innerHTML = '';
+    if (!q) { body.appendChild(el('div', { class:'empty', html:'<b>무엇을 찾으세요?</b>곡 이름이나 가수 이름을 적어 보세요.' })); return; }
+    const hits = buildIndex().filter(o => o.key.includes(q)).slice(0, 60);
+    if (!hits.length) { body.appendChild(el('div', { class:'empty', html:`<b>'${esc(q)}' 결과가 없어요</b>다른 이름으로 찾아보세요.` })); return; }
+    hits.forEach(o => body.appendChild(songRow(o)));
+  }
+  $('searchInput').addEventListener('input', renderSearch);
+
+  // ---- 보관함 (좋아요한 곡) ----
+  function renderLibrary(){
+    const prefs = WW.loadPrefs();
+    const body = $('libraryBody');
+    body.innerHTML = '';
+    const liked = buildIndex().map(o => ({ o, u: (prefs[o.s.title + '__' + o.s.artist] || {}).u || 0 })).filter(x => x.u > 0).sort((a, b) => b.u - a.u);
+    $('libClear').classList.toggle('hide', !liked.length);
+    if (!liked.length) { body.appendChild(el('div', { class:'empty', html:'<b>아직 좋아요한 곡이 없어요</b>차트나 장르에서 하트를 눌러 보세요.' })); return; }
+    liked.forEach(x => body.appendChild(songRow(x.o, el('span', { class:'like-n num', html: icon('heart') + (x.u > 1 ? x.u : '') }))));
+  }
+  $('libClear').addEventListener('click', () => { WW.clearPrefs(); renderLibrary(); toast('좋아요를 모두 지웠어요'); });
+
+  // ---- 더보기 · 앱 받기 ----
+  function menuItem(o){
+    const inner = [
+      el('span', { class:'mi-ic', html: icon(o.ic) }),
+      el('div', { class:'mi-body' }, [el('div', { class:'mi-t', html: esc(o.t) + (o.badge ? `<span class="badge">${esc(o.badge)}</span>` : '') }), el('div', { class:'mi-d' }, o.d)]),
+      el('span', { class:'mi-arr', html: icon('right') }),
+    ];
+    if (o.href) return el('a', { class:'menu-item', href:o.href, download:o.download ? '' : null, id:o.id || null }, inner);
+    return el('button', { class:'menu-item', type:'button', id:o.id || null, onclick:o.on }, inner);
+  }
+  let installEvt = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; buildDownload(); });
+  // PC에서 열었을 때: 휴대폰(아이폰 포함)이 바로 열 수 있는 주소를 QR로 보여 준다
+  async function showPhoneQr(){
+    if (env.native || env.ios || env.android || !window.WWQR) return;
+    let url = null, local = false;
+    const h = location.hostname;
+    if (h === 'localhost' || h === '127.0.0.1') {
+      local = true; // serve.py 가 이 PC의 와이파이 주소를 알려 준다
+      try { const j = await (await fetch('__lan')).json(); if (j.ips && j.ips[0]) url = `http://${j.ips[0]}:${location.port || 80}/index.html`; } catch {}
+    } else if (/^https?:$/.test(location.protocol)) {
+      url = location.origin + location.pathname.replace(/[^/]*$/, '') + 'index.html';
+    }
+    const site = window.WW_SITE_URL || '';
+    if (site) url = site; // 인터넷 주소가 있으면 그쪽이 낫다 (아이폰이 기기에 저장할 수 있다)
+    if (!url) return;
+    $('openQrBox').innerHTML = WWQR.svg(url, { ecl:'M', margin:1 });
+    $('openQrUrl').textContent = url;
+    $('openQrHint').textContent = site
+      ? '휴대폰 카메라로 찍으면 열려요. 아이폰·아이패드는 연 뒤 ‘홈 화면에 추가’ 하면 이후 인터넷 없이 쓸 수 있어요.'
+      : local
+        ? '같은 와이파이에 연결된 휴대폰 카메라로 비추면 바로 열려요. 아이폰은 연 뒤 ‘홈 화면에 추가’.'
+        : '카메라로 QR을 비추면 이 화면이 휴대폰에서 열려요. 아이폰은 연 뒤 ‘홈 화면에 추가’.';
+    $('openQr').classList.remove('hide');
+  }
+  function buildDownload(){
+    showPhoneQr();
+    const list = $('dlList');
+    list.innerHTML = '';
+    const ios = { ic:'share', t:'iPhone · iPad', badge:'설치 파일 없음', d:'Safari에서 홈 화면에 추가하면 앱처럼 열려요', on: () => { close('dlSheet'); openIos(); } };
+    const apk = { ic:'phone', t:'Android 앱', badge:'APK', d:'내려받아 설치 · Android 7.0 이상', href:'downloads/WoodWave.apk', download:true, id:'dlApk' };
+    const items = env.ios ? [ios, apk] : [apk, ios];
+    if (installEvt) items.unshift({ ic:'plusbox', t:'이 기기에 설치', badge:'바로', d:'브라우저에서 앱으로 설치합니다', on: () => { installEvt.prompt(); installEvt = null; close('dlSheet'); } });
+    items.push({ ic:'monitor', t:'Windows', badge:'EXE', d:'설치 없이 실행 · Windows 10/11 (이전 버전 데이터)', href:'downloads/WoodWave.exe', download:true, id:'dlExe' });
+    items.push({ ic:'box', t:'Python 소스', badge:'ZIP', d:'woodwave.py + 데이터 (이전 버전 데이터)', href:'downloads/WoodWave-Source.zip', download:true, id:'dlZip' });
+    items.forEach(o => list.appendChild(menuItem(o)));
+    // 파일이 실제로 있는지 확인해서 없으면 흐리게
+    [['dlApk','downloads/WoodWave.apk','buildApk.bat을 실행하면 만들어져요'], ['dlExe','downloads/WoodWave.exe','준비 중'], ['dlZip','downloads/WoodWave-Source.zip','준비 중']].forEach(([id, url, msg]) => {
+      if (env.native) { const a = $(id); if (a) a.remove(); return; }
+      fetch(url, { method:'HEAD' }).then(r => {
+        if (!r.ok) throw 0;
+        const sz = parseInt(r.headers.get('content-length') || '0', 10), a = $(id);
+        if (sz && a) a.querySelector('.mi-d').textContent += ' · ' + (sz >= 1048576 ? (sz / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(sz / 1024)) + 'KB');
+      }).catch(() => {
+        const a = $(id); if (!a) return;
+        if (id !== 'dlApk') { a.remove(); return; } // 올려두지 않은 파일은 목록에서 뺀다
+        a.classList.add('off'); a.removeAttribute('download'); a.removeAttribute('href');
+        a.querySelector('.mi-d').textContent = msg;
+      });
+    });
+  }
+  function openIos(){
+    $('iosWarn').classList.toggle('hide', !(env.ios && !env.safari));
+    open('iosSheet');
+  }
+  $('copyLink').addEventListener('click', () => {
+    const url = location.href.split('#')[0];
+    const done = () => toast('주소를 복사했어요. Safari 주소창에 붙여 넣어 주세요');
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, () => window.prompt('이 주소를 복사해 주세요', url));
+    else window.prompt('이 주소를 복사해 주세요', url);
+  });
+  function buildMore(){
+    const list = $('moreList');
+    list.innerHTML = '';
+    const phone = (store.get(KEYS.phone) || '').trim();
+    [
+      { ic:'palette', t:'테마', d:(WW.THEMES.find(t => t.id === WW.getTheme()) || {}).name + ' 사용 중', on: () => { close('moreSheet'); WW.openThemePicker(); } },
+      { ic:'phone', t:'안심번호', d: phone || '아직 설정하지 않았어요', on: () => { close('moreSheet'); openPhone(false); } },
+      { ic:'user', t:'닉네임', d:getNick(), on: () => { close('moreSheet'); openNick(); } },
+      env.native ? { ic:'share', t:'다른 폰에 보내기', d:'핫스팟으로 앱 파일 보내기 · PC·인터넷 불필요', on: () => { close('moreSheet'); openShare(); } } : null,
+      env.native ? null : { ic:'download', t:'앱으로 받기', d:'iPhone · Android · Windows', on: () => { close('moreSheet'); buildDownload(); open('dlSheet'); } },
+      { ic:'box', t:'오프라인 사용', d: offlineLabel(null), id:'offlineItem', on: offlineTap },
+      { ic:'info', t:'WoodWave ' + VERSION, d:'곡 목록 갱신 ' + (DATA.asOfLabel || DATA.asOf || '—'), on: () => {} },
+    ].filter(Boolean).forEach(o => list.appendChild(menuItem(o)));
+    if (WW.offline.mode() === 'ok') WW.offline.status().then(refreshOffline);
+  }
+  // ---- 오프라인 사용 준비 상태 ----
+  function offlineLabel(st){
+    const m = WW.offline.mode();
+    if (m === 'native') return '앱 안에 모두 담겨 있어요 · 인터넷 없이 사용';
+    if (m !== 'ok') return '이 주소에서는 저장할 수 없어요 · https 주소로 열어 주세요';
+    if (!st) return '확인 중…';
+    return st.have >= st.total ? '준비 완료 · 인터넷 없이도 열려요' : `저장 중 ${st.have} / ${st.total}`;
+  }
+  function refreshOffline(st){ const n = $('offlineItem'); if (n) n.querySelector('.mi-d').textContent = offlineLabel(st); }
+  window.addEventListener('ww-offline', e => refreshOffline(e.detail));
+  function offlineTap(){
+    if (WW.offline.mode() !== 'ok') { toast(offlineLabel(null)); return; }
+    WW.offline.prepare().then(ok => {
+      WW.offline.status().then(refreshOffline);
+      toast(ok ? '인터넷 없이 쓸 준비가 됐어요' : '아직 다 받지 못했어요 · 인터넷에 연결한 뒤 다시 눌러 주세요');
+    });
+  }
+  // 설치된 안드로이드 앱 안에서는 '앱으로 받기'가 필요 없다
+  if (env.native) {
+    $('downloadCard').classList.add('hide');
+    document.querySelectorAll('[data-act="download"]').forEach(b => b.classList.add('hide'));
+  }
+
+  // ---- 다른 폰에 보내기 (안드로이드 앱 전용) ----
+  //  안드로이드 폰 → 이 앱의 설치 파일(APK) 한 개를 핫스팟으로 직접.
+  //  아이폰     → 인터넷 주소(WW_SITE_URL)의 QR. 한 번 열어 홈 화면에 추가하면 이후 혼자 동작.
+  //               인터넷이 전혀 없으면 이 폰이 화면을 바로 열어 준다(앱을 켜 둔 동안만).
+  const shareCall = m => window.Capacitor.nativePromise('ShareServer', m, {});
+  let shareMode = 'android', shareSt = null, iosLive = false;
+  function paintShare(st){
+    if (st !== undefined) shareSt = st;
+    const site = window.WW_SITE_URL || '';
+    const on = shareSt && shareSt.running;
+    const useSite = shareMode === 'ios' && site && !iosLive;
+    const key = shareMode === 'android' ? 'android' : useSite ? 'site' : 'ios';
+    const url = useSite ? site : on ? ((shareMode === 'android' ? shareSt.apks : shareSt.urls) || [])[0] : null;
+    document.querySelectorAll('#shareModes .chip').forEach(c => c.classList.toggle('on', c.dataset.mode === shareMode));
+    document.querySelectorAll('#shareSheet [data-for]').forEach(n => n.classList.toggle('hide', n.dataset.for.split(' ').indexOf(key) < 0));
+    $('shareLive').classList.toggle('hide', !(shareMode === 'ios' && site));
+    $('shareLive').textContent = iosLive ? '설치용 주소로 돌아가기' : '인터넷이 전혀 없을 때: 이 폰에서 바로 열기';
+    $('shareRetry').classList.toggle('hide', useSite);
+    $('shareQrBox').innerHTML = url ? WWQR.svg(url, { ecl:'M', margin:1 }) : '';
+    $('shareUrl').textContent = url || '';
+    $('shareState').textContent = url ? (shareMode === 'android' ? '받는 폰 카메라로 찍어 주세요' : '아이폰 카메라로 찍어 주세요')
+      : (on ? '와이파이 주소를 찾지 못했어요' : '공유가 꺼져 있어요');
+    $('shareHint').textContent = useSite ? '인터넷이 되는 상태에서 한 번만 열면 됩니다.'
+      : url ? '같은 와이파이(핫스팟)에 연결된 폰에서 열립니다.' : '핫스팟이나 와이파이를 켠 뒤 ‘주소 다시 확인’을 눌러 주세요.';
+  }
+  function startShare(){
+    return shareCall('start').then(paintShare).catch(() => { paintShare(null); toast('공유를 시작하지 못했어요'); });
+  }
+  function openShare(){ iosLive = false; paintShare(null); $('shareState').textContent = '준비 중…'; open('shareSheet'); startShare(); }
+  document.querySelectorAll('#shareModes .chip').forEach(c => c.addEventListener('click', () => { shareMode = c.dataset.mode; iosLive = false; paintShare(); }));
+  $('shareLive').addEventListener('click', () => { iosLive = !iosLive; paintShare(); });
+  $('shareRetry').addEventListener('click', startShare);
+  $('shareStop').addEventListener('click', () => {
+    shareCall('stop').catch(() => null).then(() => { close('shareSheet'); toast('공유를 껐어요'); });
+  });
+
+  // ---- 탭 · 사이드 메뉴 ----
+  function setTab(act){
+    document.querySelectorAll('.tab,.side-item').forEach(b => b.classList.toggle('on', b.dataset.act === act));
+  }
+  function run(act){
+    if (act === 'mbti') { location.href = 'app.html?mode=mbti'; return; }
+    if (act === 'home') { document.querySelectorAll('.overlay.on').forEach(o => o.classList.remove('on')); window.scrollTo({ top:0, behavior:'smooth' }); setTab('home'); return; }
+    if (act === 'theme') { WW.openThemePicker(); return; }
+    if (act === 'phone') { openPhone(false); return; }
+    if (act === 'download') { buildDownload(); open('dlSheet'); return; }
+    setTab(act);
+    if (act === 'search') { open('searchSheet'); renderSearch(); setTimeout(() => $('searchInput').focus(), 240); }
+    if (act === 'library') { renderLibrary(); open('librarySheet'); }
+    if (act === 'more') { buildMore(); open('moreSheet'); }
+  }
+  document.querySelectorAll('.tab,.side-item').forEach(b => b.addEventListener('click', () => run(b.dataset.act)));
+  $('downloadCard').addEventListener('click', () => run('download'));
+
+  // ---- iPhone: 홈 화면에 추가 안내 ----
+  if (env.ios && !env.standalone && !env.native && store.get('woodwave_a2hs_hide') !== '1') {
+    $('a2hs').classList.remove('hide');
+    $('a2hsHow').addEventListener('click', openIos);
+    $('a2hsClose').addEventListener('click', () => { $('a2hs').classList.add('hide'); store.set('woodwave_a2hs_hide', '1'); });
+  }
+
+  // ---- 시작 ----
+  renderNick(); renderLead(); renderTop(); renderCharts(); renderGenres();
+  if (wasReset) setTimeout(() => toast('새 응답을 시작해요 · 좋아요를 비웠어요'), 400);
+  if (store.get(KEYS.phone) === null) openPhone(true); else firstRunTheme();
+  // 뒤로 가기로 캐시된 화면이 다시 뜨면 새로 읽어 좋아요 초기화를 반영
+  window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+  WW.registerSW(true);
+})();
+</script>
+</body>
+</html>

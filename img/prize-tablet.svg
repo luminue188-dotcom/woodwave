@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFD9A0"/>
+      <stop offset=".55" stop-color="#F7936B"/>
+      <stop offset="1" stop-color="#C5557A"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4B4E57"/>
+      <stop offset="1" stop-color="#25272C"/>
+    </linearGradient>
+    <clipPath id="scr"><rect x="43" y="21" width="106" height="158" rx="7"/></clipPath>
+  </defs>
+  <!-- pencil -->
+  <rect x="160" y="34" width="10" height="124" rx="5" fill="#F3F2EE"/>
+  <path d="M160 150h10l-5 14z" fill="#DAD8D1"/>
+  <rect x="160" y="54" width="10" height="2.4" fill="#D5D3CC"/>
+  <!-- body -->
+  <rect x="34" y="12" width="124" height="176" rx="15" fill="url(#body)"/>
+  <rect x="35.2" y="13.2" width="121.6" height="173.6" rx="14" fill="none" stroke="#6B6F7A" stroke-width="1.2" opacity=".7"/>
+  <!-- screen -->
+  <g clip-path="url(#scr)">
+    <rect x="43" y="21" width="106" height="158" fill="url(#sky)"/>
+    <circle cx="112" cy="82" r="24" fill="#FFF1C9" opacity=".92"/>
+    <path d="M43 118c18-12 34-12 52 0s36 12 54 0v61H43z" fill="#7B3F6E"/>
+    <path d="M43 134c20-11 36-11 54 0s34 11 52 0v45H43z" fill="#55305E"/>
+    <path d="M43 152c18-9 36-9 54 0s34 9 52 0v27H43z" fill="#33233F"/>
+    <!-- dock -->
+    <rect x="57" y="158" width="78" height="15" rx="7.5" fill="#FFFFFF" opacity=".28"/>
+    <rect x="63" y="161" width="9" height="9" rx="2.6" fill="#FFFFFF"/>
+    <rect x="77" y="161" width="9" height="9" rx="2.6" fill="#FFE08A"/>
+    <rect x="91" y="161" width="9" height="9" rx="2.6" fill="#9BE3C2"/>
+    <rect x="105" y="161" width="9" height="9" rx="2.6" fill="#FFFFFF"/>
+    <rect x="119" y="161" width="9" height="9" rx="2.6" fill="#FFB3A1"/>
+    <!-- clock -->
+    <rect x="57" y="34" width="34" height="7" rx="3.5" fill="#FFFFFF" opacity=".9"/>
+    <rect x="57" y="46" width="22" height="4" rx="2" fill="#FFFFFF" opacity=".6"/>
+    <!-- glare -->
+    <path d="M43 21h44L43 96z" fill="#FFFFFF" opacity=".1"/>
+  </g>
+  <circle cx="96" cy="16.6" r="1.5" fill="#15161A"/>
+</svg>
