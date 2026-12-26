@@ -110,6 +110,11 @@
   .gt-del{position:absolute;right:6px;top:6px;z-index:3;width:26px;height:26px;border-radius:50%;background:var(--raise);color:var(--sub);display:flex;align-items:center;justify-content:center}
   .gt-del .ic{width:14px;height:14px}
 
+  .facts{display:grid;grid-template-columns:1.35fr 1fr .7fr;width:100%;margin-top:12px;padding:13px 4px;border-radius:var(--r-lg);background:var(--raise);border:1px solid var(--line);text-align:left}
+  .facts span{padding:0 14px;min-width:0}
+  .facts span + span{border-left:1px solid var(--line)}
+  .facts small{display:block;font-size:11.5px;font-weight:600;color:var(--sub);white-space:nowrap}
+  .facts b{display:block;font-size:16px;font-weight:800;letter-spacing:-.02em;margin-top:2px;white-space:nowrap}
   .util{display:grid;gap:10px;margin-top:36px}
   .util-card{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:var(--r);border:1px solid var(--line);background:var(--raise);text-align:left;width:100%}
   .util-card:hover{background:var(--surface)}
@@ -279,12 +284,18 @@
       </a>
     </div>
 
+    <button class="facts" id="facts" type="button" aria-label="순위와 곡 정보 안내 보기">
+      <span><small>멜론 순위 집계</small><b class="num" id="factTime"></b></span>
+      <span><small>확인된 수록곡</small><b class="num" id="factSongs"></b></span>
+      <span><small>장르</small><b class="num" id="factGenres"></b></span>
+    </button>
+
     <section class="sec" id="topSec">
       <div class="sec-head">
         <h2>지금 인기 있는 곡</h2>
         <a class="sec-more" href="app.html?mode=chart&id=current-top100">전체 보기<span data-ic="right"></span></a>
       </div>
-      <div class="sec-note" id="topNote"></div>
+      <button class="src-line" id="topNote" type="button" style="margin:2px 0 10px"></button>
       <div class="toplist" id="topList"></div>
       <a class="btn line block list-more" href="app.html?mode=chart&id=current-top100">TOP 100 전체 보기</a>
     </section>
@@ -570,11 +581,20 @@
     const a = WW.today();
     $('monthKicker').textContent = `${a.y}년 ${a.m}월 ${a.d}일 기준`;
     $('monthTitle').textContent = `${a.m}월의 플레이리스트`;
-    $('topNote').textContent = `멜론 TOP 100 · ${a.label} 기준`;
     $('foot').textContent = `WoodWave ${VERSION} · ${a.label} 기준`;
     $('sideFoot').innerHTML = `WoodWave ${VERSION}<br>${a.label} 기준`;
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) renderDates(); });
+  // 순위의 출처와 실제 집계 시각 (기기 날짜가 아니라 가져온 시각을 적는다)
+  $('topNote').innerHTML = icon('shield') + '<u>' + esc((charts['current-top100'] || {}).source || '') + '</u>';
+  $('topNote').addEventListener('click', WW.openSources);
+  (function(){
+    const c = WW.count(), n = x => x.toLocaleString('ko-KR');
+    $('factSongs').textContent = n(c.songs) + '곡';
+    $('factGenres').textContent = c.genres + '개';
+    $('factTime').textContent = (DATA.asOfLabel || '').replace(/^\d{4}\./, '');
+    $('facts').addEventListener('click', WW.openSources);
+  })();
   function renderLead(){
     renderDates();
     const picks = top100.slice(0, 5);
@@ -624,15 +644,15 @@
   }
 
   // ---- 장르 ----
-  const GENRE_HUE = { 'K-Pop':340, '인디':140, '힙합':30, 'R&B':275, '발라드':215, '시티팝':188, '록':8, '재즈':42, 'JPOP':322, '올드팝':238, '뉴에이지':162 };
+  const GENRE_HUE = { 'K-Pop':340, '발라드':215, '힙합':30, 'R&B':275, '인디':140, '록':8, '포크':95, 'OST':200, '트로트':352, '팝':255, '올드팝':238, '재즈':42, 'JPOP':322, '시티팝':188, '뉴에이지':162 };
   const loadCustom = () => { try { return JSON.parse(store.get(KEYS.custom) || '[]') || []; } catch { return []; } };
   const saveCustom = arr => store.set(KEYS.custom, JSON.stringify(arr));
   function renderGenres(){
-    const grid = $('genreGrid');
+    const grid = $('genreGrid'), covers = WW.genreCovers();
     grid.innerHTML = '';
     Object.keys(DATA.genres || {}).forEach(name => {
       const g = DATA.genres[name];
-      const first = (g.playlist || [])[0];
+      const first = covers[name];
       grid.appendChild(el('a', { class:'gt', href:`app.html?mode=genre&id=${encodeURIComponent(name)}`, style:`--gh:${name in GENRE_HUE ? GENRE_HUE[name] : 210}` }, [
         el('b', {}, name), el('small', {}, g.nickname || ''), first ? art(first) : null,
       ]));
@@ -784,6 +804,7 @@
       env.native ? { ic:'share', t:'다른 폰에 보내기', d:'핫스팟으로 앱 파일 보내기 · PC·인터넷 불필요', on: () => { close('moreSheet'); openShare(); } } : null,
       env.native ? null : { ic:'download', t:'앱으로 받기', d:'iPhone · Android · Windows', on: () => { close('moreSheet'); buildDownload(); open('dlSheet'); } },
       { ic:'box', t:'오프라인 사용', d: offlineLabel(null), id:'offlineItem', on: offlineTap },
+      { ic:'shield', t:'순위와 곡 정보 안내', d:'어디서 가져온 순위인지 확인하기', on: () => { close('moreSheet'); WW.openSources(); } },
       { ic:'info', t:'WoodWave ' + VERSION, d:'곡 목록 갱신 ' + (DATA.asOfLabel || DATA.asOf || '—'), on: () => {} },
     ].filter(Boolean).forEach(o => list.appendChild(menuItem(o)));
     if (WW.offline.mode() === 'ok') WW.offline.status().then(refreshOffline);

@@ -186,6 +186,9 @@
     monitor: '<rect x="3" y="4.500" width="18" height="12" rx="1.800"/><path d="M9 20h6M12 16.500V20"/>',
     box: '<path d="M4 8.200 12 4l8 4.200v7.600L12 20l-8-4.200z"/><path d="M4 8.200 12 12.400l8-4.200M12 12.400V20"/>',
     qr: '<rect x="4" y="4" width="6.200" height="6.200" rx="1"/><rect x="13.800" y="4" width="6.200" height="6.200" rx="1"/><rect x="4" y="13.800" width="6.200" height="6.200" rx="1"/><path d="M14 14h2.400v2.400H14zM17.600 17.600H20V20h-2.400zM20 14v.01M14 20v.01"/>',
+    shield: '<path d="M12 3.200 19 6v5.600c0 4.300-2.900 7.600-7 9.200-4.100-1.600-7-4.900-7-9.200V6z"/><path d="m8.800 12 2.300 2.300 4.300-4.500"/>',
+    chart: '<path d="M4 20h16M7 16v-4M12 16V7M17 16v-6"/>',
+    disc: '<circle cx="12" cy="12" r="8.600"/><circle cx="12" cy="12" r="2.400"/>',
     info: '<circle cx="12" cy="12" r="8.600"/><path d="M12 11v5.400M12 7.800v.01"/>',
     gift: '<rect x="3.500" y="8.500" width="17" height="4" rx="1"/><path d="M5 12.500V20h14v-7.500M12 8.500V20M12 8.500c-1.500-4-6-3.500-5-1 .6 1.300 3 1 5 1zm0 0c1.500-4 6-3.500 5-1-.6 1.300-3 1-5 1z"/>',
   };
@@ -313,6 +316,46 @@
     requestAnimationFrame(() => picker.classList.add('on'));
   }
 
+  // ---------- 곡 정보 출처 안내 (두 화면 공용) ----------
+  function count() { // 실제 담긴 데이터로 센다 (글로 박아 두지 않는다)
+    const D = window.WOODWAVE_DATA || {}, A = window.WOODWAVE_ART || {}, seen = new Set();
+    for (const o of [D.genres || {}, D.charts || {}]) for (const k in o) (o[k].playlist || []).forEach(s => seen.add(s.title + '|' + s.artist));
+    let art = 0; seen.forEach(k => { if (A[k]) art++; });
+    return { songs: seen.size, art, genres: Object.keys(D.genres || {}).length };
+  }
+  // 장르 타일 표지: 앞에서 쓴 앨범은 건너뛰어 타일마다 다른 그림이 나오게 한다
+  function genreCovers() {
+    const G = (window.WOODWAVE_DATA || {}).genres || {}, A = window.WOODWAVE_ART || {}, used = new Set(), out = {};
+    for (const g in G) {
+      const p = G[g].playlist || [], f = s => A[s.title + '|' + s.artist];
+      const s = p.find(x => f(x) && !used.has(f(x)) && !used.has(x.artist)) || p[0];
+      if (s) { used.add(f(s)); used.add(s.artist); }
+      out[g] = s;
+    }
+    return out;
+  }
+  let srcSheet;
+  function openSources() {
+    if (!srcSheet) {
+      const D = window.WOODWAVE_DATA || {}, c = count(), n = x => x.toLocaleString('ko-KR');
+      const row = (ic, t, d) => el('div', { class: 'src-row' }, [el('span', { class: 'mi-ic', html: icon(ic) }), el('div', {}, [el('b', {}, t), el('p', {}, d)])]);
+      const close = () => srcSheet.classList.remove('on');
+      srcSheet = el('div', { class: 'overlay' }, [el('div', { class: 'sheet', role: 'dialog', 'aria-label': '순위와 곡 정보 안내' }, [
+        el('div', { class: 'sheet-grip' }),
+        el('div', { class: 'sheet-head' }, [el('h2', {}, '순위와 곡 정보 안내'), el('button', { class: 'icon-btn', type: 'button', 'aria-label': '닫기', html: icon('close'), onclick: close })]),
+        el('p', { class: 'lead' }, '화면에 보이는 순위와 곡이 어디에서 왔는지 알려 드려요.'),
+        row('chart', '순위', '멜론 실시간·월간·연간 차트의 순위를 옮겼어요. 올해 연간 차트만 월간 순위를 합산한 결과예요. 마지막으로 가져온 시각은 ' + (D.asOfLabel || '—') + ' 입니다.'),
+        row('disc', '장르', '멜론의 장르별 주간 차트와 스테디셀러에서 골랐어요. 올드팝·시티팝은 음원 서비스에 실제로 등록된 곡인지 확인하고 실었습니다.'),
+        row('shield', '수록곡 ' + n(c.songs) + '곡', '곡마다 가수와 앨범을 확인했고, ' + (c.art === c.songs ? '전곡에' : n(c.art) + '곡에') + ' 실제 앨범 표지를 붙였어요.'),
+        row('info', '참고', '이 앱은 선호곡 조사용이며 멜론이 운영하거나 제휴한 서비스가 아니에요. 음악은 재생되지 않습니다. 앨범 표지의 권리는 각 권리자에게 있습니다.'),
+        el('div', { class: 'stack' }, [el('button', { class: 'btn line block', type: 'button', onclick: close }, '닫기')]),
+      ])]);
+      srcSheet.addEventListener('click', e => { if (e.target === srcSheet) close(); });
+      document.body.appendChild(srcSheet);
+    }
+    requestAnimationFrame(() => srcSheet.classList.add('on'));
+  }
+
   // ---------- 기기 ----------
   const ua = navigator.userAgent || '';
   const env = {
@@ -368,6 +411,11 @@
           }
         };
         await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
+        // 다 받았으면, 이제 쓰지 않는 예전 그림을 지워 기기 용량을 돌려준다
+        if (have >= st.total) {
+          const keep = new Set(offline.files().art.map(u => new URL(u, location.href).href)), c = await caches.open(window.WW_ART_CACHE);
+          for (const r of await c.keys()) if (new URL(r.url).origin === location.origin && !keep.has(r.url)) await c.delete(r);
+        }
         return have >= st.total;
       })().catch(() => false).then(ok => { offline.running = null; return ok; });
       return offline.running;
@@ -390,5 +438,5 @@
     });
   }
 
-  window.WW = { KEYS, store, THEMES, getTheme, setTheme, openThemePicker, icon, LOGO, hashStr, esc, el, toast, art, loadPrefs, clearPrefs, resetIfQrDone, today, env, registerSW, offline };
+  window.WW = { KEYS, store, THEMES, getTheme, setTheme, openThemePicker, icon, LOGO, hashStr, esc, el, toast, art, loadPrefs, clearPrefs, resetIfQrDone, today, count, genreCovers, openSources, env, registerSW, offline };
 })();

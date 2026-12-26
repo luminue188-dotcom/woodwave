@@ -366,3 +366,14 @@ img{display:block}
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
   .fx,.ripple{display:none}
 }
+
+/* ---------- 출처·신뢰 표시 ---------- */
+.src-line{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--sub);text-align:left}
+.src-line .ic{width:16px;height:16px;color:var(--accent-ink)}
+.src-line u{text-decoration:none;border-bottom:1px solid var(--line-2)}
+.src-row{display:flex;gap:14px;padding:11px 0}
+.src-row + .src-row{border-top:1px solid var(--line)}
+.src-row .mi-ic{width:40px;height:40px;border-radius:50%;background:var(--surface);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.src-row b{display:block;font-size:15px;font-weight:700}
+.src-row p{font-size:13px;color:var(--sub);margin-top:2px;line-height:1.5;word-break:keep-all}
+.row-album{color:var(--mute)}

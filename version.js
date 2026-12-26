@@ -1,7 +1,7 @@
 // 버전과 "처음에 저장해 둘 파일" 목록 — 화면(index/app)과 서비스 워커(sw.js)가 같이 읽는다.
 // 화면 파일을 고쳤으면 WW_CACHE 숫자를 하나 올린다 → 설치된 웹앱이 새 파일을 다시 받아 둔다.
-self.WW_VERSION = '2.5';
-self.WW_CACHE = 'woodwave-v11';
+self.WW_VERSION = '2.6';
+self.WW_CACHE = 'woodwave-v12';
 // 인터넷에 올려 둔 https 주소 — 아이폰·아이패드는 여기로 한 번 열어 '홈 화면에 추가' 하면 이후 인터넷 없이 쓴다
 self.WW_SITE_URL = 'https://luminue188-dotcom.github.io/woodwave/';
 self.WW_ART_CACHE = 'woodwave-art'; // 앨범 그림은 버전이 올라가도 다시 받지 않는다
