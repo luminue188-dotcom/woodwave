@@ -272,7 +272,8 @@
   function today() {
     const d = new Date(), p = n => String(n).padStart(2, '0');
     const y = d.getFullYear(), m = d.getMonth() + 1, day = d.getDate();
-    return { y, m, d: day, label: y + '.' + p(m) + '.' + p(day) };
+    const label = y + '.' + p(m) + '.' + p(day);
+    return { y, m, d: day, label, stamp: label + ' ' + p(d.getHours()) + ':00' }; // 차트는 한 시간 단위라 시각은 정시로
   }
   function resetIfQrDone() {
     if (store.get(KEYS.qrDone) !== '1') return false;

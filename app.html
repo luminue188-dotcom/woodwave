@@ -402,6 +402,8 @@
     root.appendChild(kicker);
     root.appendChild(el('h1', { class:'res-h' }, src.name));
     if (src.desc) root.appendChild(el('p', { class:'res-desc' }, src.desc));
+    // 지금 차트는 메인 화면처럼 기기의 현재 날짜·시각으로 보여 준다
+    if (src.id === 'current-top100') src.origin = `멜론 TOP 100 · ${WW.today().stamp} 기준`;
     if (src.origin) root.appendChild(el('button', { class:'src-line res-src', type:'button', onclick: WW.openSources, html: icon('shield') + '<u>' + esc(src.origin) + '</u>' }));
 
     // 국내/해외 + 연도

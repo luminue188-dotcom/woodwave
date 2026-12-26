@@ -110,11 +110,6 @@
   .gt-del{position:absolute;right:6px;top:6px;z-index:3;width:26px;height:26px;border-radius:50%;background:var(--raise);color:var(--sub);display:flex;align-items:center;justify-content:center}
   .gt-del .ic{width:14px;height:14px}
 
-  .facts{display:grid;grid-template-columns:1.35fr 1fr .7fr;width:100%;margin-top:12px;padding:13px 4px;border-radius:var(--r-lg);background:var(--raise);border:1px solid var(--line);text-align:left}
-  .facts span{padding:0 14px;min-width:0}
-  .facts span + span{border-left:1px solid var(--line)}
-  .facts small{display:block;font-size:11.5px;font-weight:600;color:var(--sub);white-space:nowrap}
-  .facts b{display:block;font-size:16px;font-weight:800;letter-spacing:-.02em;margin-top:2px;white-space:nowrap}
   .util{display:grid;gap:10px;margin-top:36px}
   .util-card{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:var(--r);border:1px solid var(--line);background:var(--raise);text-align:left;width:100%}
   .util-card:hover{background:var(--surface)}
@@ -284,18 +279,12 @@
       </a>
     </div>
 
-    <button class="facts" id="facts" type="button" aria-label="순위와 곡 정보 안내 보기">
-      <span><small>멜론 순위 집계</small><b class="num" id="factTime"></b></span>
-      <span><small>확인된 수록곡</small><b class="num" id="factSongs"></b></span>
-      <span><small>장르</small><b class="num" id="factGenres"></b></span>
-    </button>
-
     <section class="sec" id="topSec">
       <div class="sec-head">
         <h2>지금 인기 있는 곡</h2>
         <a class="sec-more" href="app.html?mode=chart&id=current-top100">전체 보기<span data-ic="right"></span></a>
       </div>
-      <button class="src-line" id="topNote" type="button" style="margin:2px 0 10px"></button>
+      <div class="sec-note num" id="topNote"></div>
       <div class="toplist" id="topList"></div>
       <a class="btn line block list-more" href="app.html?mode=chart&id=current-top100">TOP 100 전체 보기</a>
     </section>
@@ -581,20 +570,12 @@
     const a = WW.today();
     $('monthKicker').textContent = `${a.y}년 ${a.m}월 ${a.d}일 기준`;
     $('monthTitle').textContent = `${a.m}월의 플레이리스트`;
+    $('topNote').textContent = `멜론 TOP 100 · ${a.stamp} 기준`;
     $('foot').textContent = `WoodWave ${VERSION} · ${a.label} 기준`;
     $('sideFoot').innerHTML = `WoodWave ${VERSION}<br>${a.label} 기준`;
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) renderDates(); });
-  // 순위의 출처와 실제 집계 시각 (기기 날짜가 아니라 가져온 시각을 적는다)
-  $('topNote').innerHTML = icon('shield') + '<u>' + esc((charts['current-top100'] || {}).source || '') + '</u>';
-  $('topNote').addEventListener('click', WW.openSources);
-  (function(){
-    const c = WW.count(), n = x => x.toLocaleString('ko-KR');
-    $('factSongs').textContent = n(c.songs) + '곡';
-    $('factGenres').textContent = c.genres + '개';
-    $('factTime').textContent = (DATA.asOfLabel || '').replace(/^\d{4}\./, '');
-    $('facts').addEventListener('click', WW.openSources);
-  })();
+  setInterval(renderDates, 60000); // 켜 둔 채로 시각이 바뀌어도 맞춘다
   function renderLead(){
     renderDates();
     const picks = top100.slice(0, 5);
